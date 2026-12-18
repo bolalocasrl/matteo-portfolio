@@ -417,9 +417,9 @@ export function createDepot(opts: DepotOptions): Depot {
     if (landscape) {
       // Big enough to hold a readable card, never taller than the space under the rail
       const railScreen = Math.max(73 * k, 73 * n)
-      const bodyH = Math.min(Math.max(300 * k, Math.min(230, vh * 0.5)), vh - railScreen - 140) / k
+      const bodyH = Math.min(Math.max(350 * k, Math.min(250, vh * 0.52)), vh - railScreen - 110) / k
       const fitH = bodyH
-      const fitW = 2.2 * bodyH
+      const fitW = Math.min(2.45 * bodyH, (vw * 0.62) / k)
       const s = Math.min(fitW / b.L, fitH / b.H)
       const y = railY - 48 * Math.min(1, bodyH / 218) - (b.H * s) / 2
       // in front of the pile, so it never passes through it
@@ -428,10 +428,11 @@ export function createDepot(opts: DepotOptions): Depot {
     const top = railY - 40
     const bottom = pileTop() + 30
     const gap = Math.max(60, top - bottom)
-    const fitW = (vw * (vw < 360 ? 0.93 : 0.86)) / k
-    const fitH = Math.min(0.62 * fitW, gap * 0.8)
+    // Phones: hang it high and smaller, the slides go in a sheet under it
+    const fitW = (vw * 0.7) / k
+    const fitH = Math.min(0.5 * fitW, gap * 0.55)
     const s = Math.min(fitW / b.L, fitH / b.H)
-    return { pos: new THREE.Vector3(center.x, (top + bottom) / 2 + 10, 90 + (b.D * s) / 2), s }
+    return { pos: new THREE.Vector3(center.x, top - 40 / k - (b.H * s) / 2, 90 + (b.D * s) / 2), s }
   }
 
   function placeHanging(b: Box) {

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
 import { depotText, CONTAINER_ORDER } from '../depot/content'
-import { caseStudies } from '../data/caseStudies'
+import { getProjectSlides, CAROUSEL_UI, type ProjectId } from '../depot/slides'
 import { openCalendly } from './CalendlyButton'
 
 const WHATSAPP = 'https://wa.me/34632854055'
@@ -91,16 +91,33 @@ export default function Depot() {
     if (el && !overflow && el.scrollHeight > el.clientHeight + 2) setOverflow(true)
   })
 
-  // Small hanging container (phones) or text that doesn't fit: sheet just under it
-  const sheet = !!card && (overflow || card.rect.height < 170 || card.rect.width < 330)
-  const c = card ? Math.min(1, card.rect.height / 200, card.rect.width / 480) : 1
+  const isProject = !!card && card.id !== 'about' && card.id !== 'hello'
+  // Small hanging container (phones) or content that doesn't fit: sheet just under it
+  const sheet = !!card && (overflow || card.rect.height < (isProject ? 185 : 170) || card.rect.width < (isProject ? 430 : 330))
+  const c = card ? Math.min(1, card.rect.height / (isProject ? 300 : 200), card.rect.width / (isProject ? 720 : 480)) : 1
+
+  // Keep the sheet inside the screen: if it is too tall, slide it up over the container
+  const [sheetH, setSheetH] = useState(0)
+  useLayoutEffect(() => {
+    if (sheet && cardRef.current) {
+      const h = cardRef.current.offsetHeight
+      if (Math.abs(h - sheetH) > 1) setSheetH(h)
+    }
+  })
+  const sheetTop = card
+    ? Math.max(8, Math.min(card.rect.top + card.rect.height + 12, window.innerHeight - sheetH - 10))
+    : 0
+  const sheetW = Math.min(window.innerWidth * 0.92, 640)
+
+  const toggle = (id: ContainerId) => depot.current?.request(id)
+
   const cardStyle: React.CSSProperties = !card
     ? {}
     : sheet
       ? {
-          left: '4vw',
-          width: '92vw',
-          top: Math.min(card.rect.top + card.rect.height + 12, window.innerHeight - 260),
+          left: (window.innerWidth - sheetW) / 2,
+          width: sheetW,
+          top: sheetTop,
           ['--c' as string]: 0.85,
         }
       : {
@@ -124,7 +141,9 @@ export default function Depot() {
       <nav className="depot-nav">
         <a className="depot-logo rv" href="#" onClick={e => e.preventDefault()}>matte</a>
         <div className="depot-links rv">
-          {text.links.map(l => <a key={l.href} href={l.href}>{l.label}</a>)}
+          {text.links.map(l => (
+            <button key={l.open} className={openId === l.open ? 'on' : ''} onClick={() => toggle(l.open)}>{l.label}</button>
+          ))}
         </div>
         <div className="depot-right rv">
           <div className="depot-lang">
@@ -145,34 +164,48 @@ export default function Depot() {
       {card && content && (
         <div
           ref={cardRef}
-          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${!sheet && card.rect.height < 112 ? ' tight' : ''}`}
+          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${isProject ? ' cr' : ''}${!sheet && !isProject && card.rect.height < 112 ? ' tight' : ''}`}
           style={cardStyle}
           role="dialog"
           aria-label={content.eyebrow}
         >
-          <div className="eb">{content.eyebrow}</div>
-          <h2>{content.titleStart}<em>{content.titleAccent}</em></h2>
-          {content.body && <p>{content.body}</p>}
-          {content.chips && <div className="chips">{content.chips.map(ch => <span key={ch}>{ch}</span>)}</div>}
-          <div className="btns">
-            {content.buttons.map(b =>
-              b.calendly ? (
-                <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
-              ) : (
-                <a
-                  key={b.label}
-                  className={b.kind}
-                  href={b.href}
-                  {...(b.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {b.label}
-                </a>
-              ),
-            )}
-            {sheet && (
-              <button className="ghost" onClick={() => card && depot.current?.request(card.id)}>{text.close}</button>
-            )}
-          </div>
+          {isProject ? (
+            <Carousel
+              key={card.id + lang}
+              id={card.id as ProjectId}
+              eyebrow={content.eyebrow}
+              lang={lang}
+              closeLabel={text.close}
+              onClose={() => toggle(card.id)}
+              onWant={() => toggle('hello')}
+            />
+          ) : (
+            <>
+              <div className="eb">{content.eyebrow}</div>
+              <h2>{content.titleStart}<em>{content.titleAccent}</em></h2>
+              {content.body && <p>{content.body}</p>}
+              {content.chips && <div className="chips">{content.chips.map(ch => <span key={ch}>{ch}</span>)}</div>}
+              <div className="btns">
+                {content.buttons.map(b =>
+                  b.calendly ? (
+                    <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
+                  ) : b.open ? (
+                    <button key={b.label} className={b.kind} onClick={() => toggle(b.open!)}>{b.label}</button>
+                  ) : (
+                    <a
+                      key={b.label}
+                      className={b.kind}
+                      href={b.href}
+                      {...(b.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {b.label}
+                    </a>
+                  ),
+                )}
+                {sheet && <button className="ghost" onClick={() => toggle(card.id)}>{text.close}</button>}
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -183,8 +216,106 @@ export default function Depot() {
             {text.openPrefix} {text.labels[id].join(' ')}
           </button>
         ))}
-        {caseStudies.map(cs => <a key={cs.slug} href={`#work/${cs.slug}`}>{cs.name}</a>)}
       </div>
     </main>
+  )
+}
+
+// ---------- Project slides ----------
+
+const AUTOPLAY_MS = 5200
+
+function Carousel(props: {
+  id: ProjectId
+  eyebrow: string
+  lang: 'it' | 'en' | 'es'
+  closeLabel: string
+  onClose: () => void
+  onWant: () => void
+}) {
+  const { slides, site } = getProjectSlides(props.lang, props.id)
+  const ui = CAROUSEL_UI[props.lang]
+  const n = slides.length
+  const [i, setI] = useState(0)
+  const [auto, setAuto] = useState(true) // stops for good once the visitor takes over
+  const [hover, setHover] = useState(false)
+  const playing = auto && !hover
+  const startX = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => setI(v => (v + 1) % n), AUTOPLAY_MS)
+    return () => clearTimeout(t)
+  }, [i, playing, n])
+
+  const go = (to: number) => { setAuto(false); setI(((to % n) + n) % n) }
+
+  // Arrow keys while the container is open
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(i + 1)
+      else if (e.key === 'ArrowLeft') go(i - 1)
+      else if (e.key === 'Escape') props.onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  return (
+    <>
+      <div className="cr-head">
+        <span className="eb">{props.eyebrow}</span>
+        <span className="cr-count" aria-live="polite">{i + 1} {ui.of} {n}</span>
+        <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
+      </div>
+
+      <div
+        className="cr-view"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onPointerDown={e => { startX.current = e.clientX }}
+        onPointerUp={e => {
+          if (startX.current === null) return
+          const dx = e.clientX - startX.current
+          startX.current = null
+          if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1))
+        }}
+      >
+        <div className="cr-track" style={{ transform: `translateX(${-i * 100}%)` }}>
+          {slides.map((sl, k) => (
+            <figure className="cr-slide" key={sl.img} aria-hidden={k !== i}>
+              <div className="cr-img"><img src={sl.img} alt={sl.title} draggable={false} /></div>
+              <figcaption>
+                <h3>{sl.title}</h3>
+                <p>{sl.text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div className="cr-foot">
+        <div className="cr-dots">
+          {slides.map((sl, k) => (
+            <button
+              key={sl.img}
+              className={k === i ? 'on' : ''}
+              onClick={() => go(k)}
+              aria-label={`${k + 1} ${ui.of} ${n}`}
+            >
+              {k === i && playing && <i key={i} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
+            </button>
+          ))}
+        </div>
+        <div className="cr-arrows">
+          <button onClick={() => go(i - 1)} aria-label={ui.prev}>←</button>
+          <button onClick={() => go(i + 1)} aria-label={ui.next}>→</button>
+        </div>
+        <div className="cr-cta">
+          {site && <a className="ghost" href={site.href} target="_blank" rel="noopener noreferrer">{site.label} ↗</a>}
+          <button className="primary" onClick={props.onWant}>{ui.want}</button>
+        </div>
+      </div>
+    </>
   )
 }

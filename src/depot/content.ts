@@ -7,6 +7,7 @@ export interface CardButton {
   kind: 'primary' | 'ghost'
   external?: boolean
   calendly?: boolean
+  open?: ContainerId
 }
 
 export interface CardContent {
@@ -24,7 +25,7 @@ export interface DepotText {
   pill: string
   eyebrow: string
   talk: string
-  links: { label: string; href: string }[]
+  links: { label: string; open: ContainerId }[]
   openPrefix: string
   close: string
   labels: Record<ContainerId, string[]>
@@ -54,9 +55,9 @@ export const depotText: Record<Language, DepotText> = {
     eyebrow: "Matteo D'Angelo · Web designer · Barcellona",
     talk: 'Parliamo ↗',
     links: [
-      { label: 'tutti i progetti', href: '#progetti' },
-      { label: 'come lavoro', href: '#come-lavoro' },
-      { label: 'contatti', href: '#contatti' },
+      { label: 'chi sono', open: 'about' },
+      { label: 'progetti', open: 'klienta' },
+      { label: 'contatti', open: 'hello' },
     ],
     openPrefix: 'Apri',
     close: 'Chiudi',
@@ -67,7 +68,7 @@ export const depotText: Record<Language, DepotText> = {
         titleStart: 'Ciao, sono ', titleAccent: 'Matte.',
         body: 'Vivo a Barcellona. Vengo dalla vendita: ascolto, spiego semplice e resto al tuo fianco anche dopo il lancio.',
         chips: ['Landing page', 'Siti', 'Web app', 'CMS', 'Newsletter'],
-        buttons: [{ label: 'Come lavoro', href: '#come-lavoro', kind: 'ghost' }],
+        buttons: [{ label: 'Parliamone', kind: 'primary', open: 'hello' }],
       },
       klienta: {
         eyebrow: '02 / Klienta · Prodotto SaaS',
@@ -144,9 +145,9 @@ export const depotText: Record<Language, DepotText> = {
     eyebrow: "Matteo D'Angelo · Web designer · Barcelona",
     talk: "Let's talk ↗",
     links: [
-      { label: 'all projects', href: '#progetti' },
-      { label: 'how I work', href: '#come-lavoro' },
-      { label: 'contact', href: '#contatti' },
+      { label: 'about', open: 'about' },
+      { label: 'projects', open: 'klienta' },
+      { label: 'contact', open: 'hello' },
     ],
     openPrefix: 'Open',
     close: 'Close',
@@ -157,7 +158,7 @@ export const depotText: Record<Language, DepotText> = {
         titleStart: "Hi, I'm ", titleAccent: 'Matte.',
         body: "I live in Barcelona. I come from sales: I listen, explain things simply and stay by your side after launch.",
         chips: ['Landing pages', 'Websites', 'Web apps', 'CMS', 'Newsletters'],
-        buttons: [{ label: 'How I work', href: '#come-lavoro', kind: 'ghost' }],
+        buttons: [{ label: "Let's talk", kind: 'primary', open: 'hello' }],
       },
       klienta: {
         eyebrow: '02 / Klienta · SaaS product',
@@ -234,9 +235,9 @@ export const depotText: Record<Language, DepotText> = {
     eyebrow: "Matteo D'Angelo · Diseñador web · Barcelona",
     talk: 'Hablemos ↗',
     links: [
-      { label: 'todos los proyectos', href: '#progetti' },
-      { label: 'cómo trabajo', href: '#come-lavoro' },
-      { label: 'contacto', href: '#contatti' },
+      { label: 'sobre mí', open: 'about' },
+      { label: 'proyectos', open: 'klienta' },
+      { label: 'contacto', open: 'hello' },
     ],
     openPrefix: 'Abrir',
     close: 'Cerrar',
@@ -247,7 +248,7 @@ export const depotText: Record<Language, DepotText> = {
         titleStart: 'Hola, soy ', titleAccent: 'Matte.',
         body: 'Vivo en Barcelona. Vengo de las ventas: escucho, explico las cosas fácil y sigo a tu lado después del lanzamiento.',
         chips: ['Landing pages', 'Webs', 'Web apps', 'CMS', 'Newsletter'],
-        buttons: [{ label: 'Cómo trabajo', href: '#come-lavoro', kind: 'ghost' }],
+        buttons: [{ label: 'Hablemos', kind: 'primary', open: 'hello' }],
       },
       klienta: {
         eyebrow: '02 / Klienta · Producto SaaS',

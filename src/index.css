@@ -70,12 +70,13 @@ html, body, #root {
   position: absolute; left: 50%; transform: translateX(-50%);
   display: flex; gap: calc(36px * var(--n, 1));
 }
-.depot-links a, .depot-talk, .depot-lang button {
+.depot-links button, .depot-talk, .depot-lang button {
   font-weight: 700; font-size: max(12px, calc(15px * var(--n, 1)));
   padding: 6px 0; color: #fff; text-decoration: none; background: none; border: 0; cursor: pointer;
   font-family: inherit; transition: opacity .2s ease;
 }
-.depot-links a:hover, .depot-talk:hover { opacity: .75; }
+.depot-links button:hover, .depot-talk:hover { opacity: .75; }
+.depot-links button.on { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .depot-right { display: flex; align-items: center; gap: calc(22px * var(--n, 1)); }
 .depot-lang { display: flex; gap: 8px; }
 .depot-lang button { text-transform: uppercase; font-size: max(11px, calc(12px * var(--n, 1))); letter-spacing: .1em; opacity: .45; padding: 6px 2px; }
@@ -167,3 +168,68 @@ html.ready .rv { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .depot-card > * { transition: none; }
 }
+
+/* ---------- Project carousel inside a container ---------- */
+.depot-card.cr {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-content: stretch; align-content: stretch;
+  padding: calc(14px * var(--c, 1)) calc(22px * var(--c, 1)) calc(12px * var(--c, 1));
+  gap: calc(10px * var(--c, 1));
+}
+.depot-card.cr.sheet { grid-template-rows: auto auto auto; padding: 14px 14px 14px; gap: 10px; }
+.cr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cr-head .eb { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-count { font-weight: 700; font-size: 12px; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cr-x {
+  width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
+  background: rgba(255,255,255,.06); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; flex: none;
+}
+.cr-x:hover { background: rgba(255,255,255,.16); }
+.cr-view { overflow: hidden; min-height: 0; touch-action: pan-y; user-select: none; border-radius: 12px; }
+.cr-track { display: flex; height: 100%; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.cr-slide {
+  flex: 0 0 100%; min-width: 0; height: 100%; margin: 0;
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: calc(20px * var(--c, 1)); align-items: center;
+}
+.cr-img { height: 100%; min-height: 0; border-radius: 12px; overflow: hidden; background: #0E1018; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.cr-img img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
+.cr-slide figcaption { min-width: 0; }
+.cr-slide h3 {
+  font-weight: 800; font-size: max(17px, calc(25px * var(--c, 1))); line-height: 1.1;
+  letter-spacing: -0.03em; color: #fff; margin: 0 0 calc(10px * var(--c, 1));
+}
+.cr-slide p {
+  font-weight: 500; font-size: max(13px, calc(15px * var(--c, 1))); line-height: 1.5; color: rgba(255,255,255,.85);
+  max-width: none; margin: 0;
+}
+.depot-card.cr.sheet .cr-slide { grid-template-columns: 1fr; align-items: start; gap: 12px; }
+.depot-card.cr.sheet .cr-img { height: auto; aspect-ratio: 16 / 9; }
+.depot-card.cr.sheet .cr-slide h3 { font-size: 19px; margin-bottom: 6px; }
+.depot-card.cr.sheet .cr-slide p { font-size: 14px; }
+.cr-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cr-dots { display: flex; gap: 6px; align-items: center; }
+.cr-dots button {
+  position: relative; width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+  background: rgba(255,255,255,.3); overflow: hidden; transition: width .3s ease, background .3s ease;
+}
+.cr-dots button.on { width: 26px; background: rgba(255,255,255,.35); }
+.cr-dots button i { position: absolute; inset: 0; background: #fff; transform-origin: left; animation: cr-fill linear forwards; }
+.cr-dots button.on:not(:has(i)) { background: #fff; }
+@keyframes cr-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.cr-arrows { display: flex; gap: 6px; }
+.cr-arrows button {
+  width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+  background: transparent; color: #fff; font-size: 15px; cursor: pointer;
+}
+.cr-arrows button:hover { background: rgba(255,255,255,.12); }
+.cr-cta { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.cr-cta a, .cr-cta button {
+  font-family: inherit; font-weight: 700; font-size: 13px; color: #fff; text-decoration: none; cursor: pointer;
+  border-radius: 999px; padding: 8px 14px; white-space: nowrap;
+}
+.cr-cta .ghost { border: 1px solid rgba(255,255,255,.35); background: transparent; }
+.cr-cta .primary { border: 0; background: linear-gradient(123deg, #B600A8 0%, #7621B0 60%, #BE4C00 100%); }
+.depot-card.cr.sheet .cr-cta { margin-left: 0; width: 100%; }
+.depot-card.cr.sheet .cr-cta > * { flex: 1; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .cr-track { transition: none; } .cr-dots button i { animation: none; } }
