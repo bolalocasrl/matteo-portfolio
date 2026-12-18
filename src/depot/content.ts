@@ -45,7 +45,7 @@ export const depotText: Record<Language, DepotText> = {
     word: 'PORTFOLIO',
     tagline: ['Costruisco siti e ', 'web app', ' per piccole attività.'],
     pill: 'Scegli un container ↓',
-    eyebrow: "Matteo D'Angelo · Web designer · Barcellona",
+    eyebrow: "Matteo D'Angelo · Web designer",
     talk: 'Parliamo ↗',
     links: [
       { label: 'progetti', open: 'klienta' },
@@ -91,7 +91,7 @@ export const depotText: Record<Language, DepotText> = {
     word: 'PORTFOLIO',
     tagline: ['I build websites and ', 'web apps', ' for small businesses.'],
     pill: 'Pick a container ↓',
-    eyebrow: "Matteo D'Angelo · Web designer · Barcelona",
+    eyebrow: "Matteo D'Angelo · Web designer",
     talk: "Let's talk ↗",
     links: [
       { label: 'projects', open: 'klienta' },
@@ -137,7 +137,7 @@ export const depotText: Record<Language, DepotText> = {
     word: 'PORTFOLIO',
     tagline: ['Creo webs y ', 'web apps', ' para pequeños negocios.'],
     pill: 'Elige un contenedor ↓',
-    eyebrow: "Matteo D'Angelo · Diseñador web · Barcelona",
+    eyebrow: "Matteo D'Angelo · Diseñador web",
     talk: 'Hablemos ↗',
     links: [
       { label: 'proyectos', open: 'klienta' },

@@ -118,6 +118,8 @@ export default function Depot() {
   })
 
   const sheet = !!card && (overflow || card.rect.height < 185 || card.rect.width < 430)
+  // Phones (portrait): the content becomes a vertical page that rolls into the container
+  const phoneStory = !!card && window.innerHeight > window.innerWidth
   const c = card ? Math.min(1, card.rect.height / 300, card.rect.width / 720) : 1
 
   // Keep the sheet inside the screen: if it is too tall, slide it up over the container
@@ -173,7 +175,11 @@ export default function Depot() {
               <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l}</button>
             ))}
           </div>
-          <a className="depot-talk" href={EMAIL}>{text.talk}</a>
+          <a className="depot-mail" href={EMAIL} aria-label="hello@matteodangelo.eu" title="hello@matteodangelo.eu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg>
+          </a>
         </div>
       </nav>
 
@@ -190,9 +196,23 @@ export default function Depot() {
         <span className="pill-mob">{text.mobile.scroll}</span>
       </div>
       <div className="depot-tap" style={{ opacity: openId ? 0 : undefined }}>{text.mobile.tap}</div>
-      <div className="depot-eyebrow rv">{text.eyebrow}</div>
+      <div className="depot-eyebrow rv" style={{ opacity: openId ? 0 : undefined }}>{text.eyebrow}</div>
 
-      {card && (
+      {card && phoneStory && (
+        <Story
+          key={card.id + lang}
+          id={card.id}
+          lang={lang}
+          rect={card.rect}
+          show={show}
+          eyebrow={isProject ? text.eyebrows[card.id as ProjectId] : text.about.eyebrow}
+          closeLabel={text.close}
+          onClose={() => toggle(card.id)}
+          setDoors={(p, n) => depot.current?.setDoorImages(card.id, p, n)}
+        />
+      )}
+
+      {card && !phoneStory && (
         <div
           ref={cardRef}
           className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${isProject ? ' cr' : ' ab'}`}
@@ -208,7 +228,6 @@ export default function Depot() {
               lang={lang}
               closeLabel={text.close}
               onClose={() => toggle(card.id)}
-              onWant={() => toggle('about')}
               setDoors={(p, n) => depot.current?.setDoorImages(card.id, p, n)}
               bindDoors={fn => { doorHandler.current = fn }}
             />
@@ -283,7 +302,6 @@ function Carousel(props: {
   lang: 'it' | 'en' | 'es'
   closeLabel: string
   onClose: () => void
-  onWant: () => void
   setDoors: (prev: string | null, next: string | null) => void
   bindDoors: (fn: ((dir: -1 | 1) => void) | null) => void
 }) {
@@ -375,9 +393,135 @@ function Carousel(props: {
         </div>
         <div className="cr-cta">
           {site && <a className="ghost" href={site.href} target="_blank" rel="noopener noreferrer">{site.label} ↗</a>}
-          <button className="primary" onClick={props.onWant}>{ui.want}</button>
         </div>
       </div>
     </>
+  )
+}
+
+// ---------- Phones: vertical story that rolls into the container ----------
+
+function Story(props: {
+  id: ContainerId
+  lang: 'it' | 'en' | 'es'
+  rect: Rect
+  show: boolean
+  eyebrow: string
+  closeLabel: string
+  onClose: () => void
+  setDoors: (prev: string | null, next: string | null) => void
+}) {
+  const isProject = props.id !== 'about'
+  const data = isProject ? getProjectSlides(props.lang, props.id as ProjectId) : null
+  const slides = data?.slides ?? []
+  const n = slides.length
+  const a = depotText[props.lang].about
+  const ui = CAROUSEL_UI[props.lang]
+  const scroller = useRef<HTMLDivElement>(null)
+  const [idx, setIdx] = useState(0)
+  const COPIES = isProject ? 3 : 1
+
+  // where the container mouth is: items fold back into it
+  const mouthTop = props.rect.top
+  const mouthBottom = props.rect.top + props.rect.height
+
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    let raf = 0
+    let auto = isProject
+    let lastIdx = -1
+    const items = () => Array.from(el.querySelectorAll<HTMLElement>('.vs-item'))
+
+    const paint = () => {
+      // infinite loop: jump back one copy when the second copy is passed
+      if (isProject) {
+        const first = el.querySelector<HTMLElement>('[data-copy="1"]')
+        const start = el.querySelector<HTMLElement>('[data-copy="0"]')
+        if (first && start) {
+          const oneH = first.offsetTop - start.offsetTop
+          if (el.scrollTop >= start.offsetTop + 2 * oneH) el.scrollTop -= oneH
+        }
+      }
+      const zone = Math.max(60, mouthBottom - mouthTop)
+      let best = 0, bestD = Infinity
+      items().forEach((it, k) => {
+        const r = it.getBoundingClientRect()
+        const t = Math.min(1, Math.max(0, (mouthBottom - r.top) / zone))
+        it.style.transform = t > 0 ? `perspective(700px) rotateX(${t * 62}deg) scale(${1 - t * 0.22})` : ''
+        it.style.opacity = String(Math.max(0, 1 - t * 1.15))
+        const d = Math.abs(r.top + r.height / 2 - (mouthBottom + window.innerHeight) / 2)
+        if (d < bestD) { bestD = d; best = k }
+      })
+      if (isProject) {
+        const i = best % n
+        if (i !== lastIdx) { lastIdx = i; setIdx(i); props.setDoors(slides[(i - 1 + n) % n].img, slides[(i + 1) % n].img) }
+      }
+    }
+    const tick = () => {
+      if (auto) el.scrollTop += 0.6
+      paint()
+      raf = requestAnimationFrame(tick)
+    }
+    const stop = () => { auto = false }
+    el.addEventListener('touchstart', stop, { passive: true })
+    el.addEventListener('wheel', stop, { passive: true })
+    el.addEventListener('pointerdown', stop)
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('touchstart', stop)
+      el.removeEventListener('wheel', stop)
+      el.removeEventListener('pointerdown', stop)
+    }
+  }, [mouthTop, mouthBottom])
+
+  return (
+    <div className={`vs${props.show ? ' show' : ''}`} style={{ top: mouthTop }} role="dialog" aria-label={props.eyebrow}>
+      <div className="vs-scroll" ref={scroller}>
+        <div style={{ height: Math.max(40, mouthBottom - mouthTop) + 8 }} aria-hidden="true" />
+        {isProject
+          ? Array.from({ length: COPIES }, (_, c) =>
+              slides.map((sl, k) => (
+                <article className="vs-item" key={`${c}-${k}`} data-copy={k === 0 ? c : undefined} aria-hidden={c > 0}>
+                  <div className="vs-img"><img src={sl.img} alt={c === 0 ? sl.title : ''} /></div>
+                  <h3>{sl.title}</h3>
+                  <p>{sl.text}</p>
+                </article>
+              )),
+            )
+          : (
+            <>
+              <article className="vs-item vs-about">
+                <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
+                <h3>{a.titleStart}<em>{a.titleAccent}</em></h3>
+                <p>{a.body}</p>
+              </article>
+              <article className="vs-item">
+                <div className="chips">{a.chips.map(ch => <span key={ch}>{ch}</span>)}</div>
+              </article>
+              <article className="vs-item vs-contact">
+                <p className="strong">{a.contactTitle}</p>
+                <div className="btns">
+                  {a.buttons.map(b =>
+                    b.calendly ? (
+                      <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
+                    ) : (
+                      <a key={b.label} className={b.kind} href={b.href}>{b.label}</a>
+                    ),
+                  )}
+                </div>
+              </article>
+            </>
+          )}
+        <div style={{ height: isProject ? 0 : '45vh' }} aria-hidden="true" />
+      </div>
+      <div className="vs-bar">
+        <span className="eb">{props.eyebrow}</span>
+        {isProject && <span className="cr-count">{idx + 1} {ui.of} {n}</span>}
+        {data?.site && <a className="vs-site" href={data.site.href} target="_blank" rel="noopener noreferrer">{data.site.label} ↗</a>}
+        <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
+      </div>
+    </div>
   )
 }

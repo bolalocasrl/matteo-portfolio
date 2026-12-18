@@ -587,6 +587,7 @@ export function createDepot(opts: DepotOptions): Depot {
     semmi: [0.12, 0.3, 0.05], nicole: [0.12, -0.3, -0.05], ponte: [0.12, 0.28, -0.04], about: [0.12, -0.28, 0.06],
   }
   let scrollP = 0
+  let openK = 0 // phones: the other containers sink back to the pile while one is open
   const floating = () => !landscape
 
   function layoutFloat() {
@@ -630,7 +631,7 @@ export function createDepot(opts: DepotOptions): Depot {
     }
     if (floating()) {
       const raw = Math.min(1, Math.max(0, scrollP * 1.5 - b.order * 0.07))
-      const e = ease.outCubic(raw)
+      const e = ease.outCubic(raw) * (1 - openK)
       if (e > 0) {
         pos.lerp(b.floatPos, e)
         quat.slerp(b.floatQuat, e)
@@ -648,6 +649,7 @@ export function createDepot(opts: DepotOptions): Depot {
 
   function updateFloat(dt: number, time: number) {
     if (!floating()) return
+    openK += ((open ? 1 : 0) - openK) * Math.min(1, dt * 5)
     for (const b of boxes) {
       // dependents drop/rise smoothly
       b.drop += (b.dropTarget - b.drop) * Math.min(1, dt * 9)
