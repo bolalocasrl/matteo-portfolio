@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/translations'
-import type { ContainerId } from './scene'
+import type { ContainerId, LabelLogo } from './scene'
 
 export interface CardButton {
   label: string
@@ -7,15 +7,16 @@ export interface CardButton {
   kind: 'primary' | 'ghost'
   external?: boolean
   calendly?: boolean
-  open?: ContainerId
 }
 
-export interface CardContent {
+// "Chi sono & contatti" card (the projects use the slides in slides.ts)
+export interface AboutCard {
   eyebrow: string
   titleStart: string
   titleAccent: string
-  body?: string
-  chips?: string[]
+  body: string
+  chips: string[]
+  contactTitle: string
   buttons: CardButton[]
 }
 
@@ -29,293 +30,152 @@ export interface DepotText {
   openPrefix: string
   close: string
   labels: Record<ContainerId, string[]>
-  cards: Record<ContainerId, CardContent>
+  eyebrows: Record<Exclude<ContainerId, 'about'>, string>
+  about: AboutCard
 }
 
 const WHATSAPP = 'https://wa.me/34632854055'
 const EMAIL = 'mailto:hello@matteodangelo.eu'
 
 // Order of the containers in the keyboard menu
-export const CONTAINER_ORDER: ContainerId[] = ['about', 'klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte', 'hello']
+export const CONTAINER_ORDER: ContainerId[] = ['about', 'klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
 
-const projectLabels = {
-  klienta: ['KLIENTA'],
-  sciaram33: ['SCIARAM', '33'],
-  wth: ['WOODEN', 'TREE HOUSE'],
-  semmi: ['DA', 'SEMMI'],
-  nicole: ['NICOLE', 'BELENTANI'],
-  ponte: ['IL', 'PONTE'],
+// Client logos on the containers
+export const LOGOS: Partial<Record<ContainerId, LabelLogo>> = {
+  klienta: { src: '/logos/klienta.png' },
+  sciaram33: { src: '/logos/sciaram33.png', bg: '#5A1F1F' },
+  wth: { src: '/logos/wth.png', bg: '#3B2717' },
+  semmi: { src: '/logos/semmi.png', bg: '#FFFFFF', wide: true },
+  nicole: { text: 'NB', bg: '#FFFFFF', fg: '#2E6B5E' },
+  ponte: { src: '/logos/ponte.png', bg: '#000000', wide: true },
+  about: { src: '/matte.webp' },
 }
 
 export const depotText: Record<Language, DepotText> = {
   it: {
-    word: 'PROGETTI',
+    word: 'PORTFOLIO',
     tagline: ['Costruisco siti e ', 'web app', ' per piccole attività.'],
     pill: 'Scegli un container ↓',
     eyebrow: "Matteo D'Angelo · Web designer · Barcellona",
     talk: 'Parliamo ↗',
     links: [
-      { label: 'chi sono', open: 'about' },
       { label: 'progetti', open: 'klienta' },
-      { label: 'contatti', open: 'hello' },
+      { label: 'chi sono e contatti', open: 'about' },
     ],
     openPrefix: 'Apri',
     close: 'Chiudi',
-    labels: { ...projectLabels, about: ['CHI', 'SONO'], hello: ['SCRIVIMI'] },
-    cards: {
-      about: {
-        eyebrow: '01 / Chi sono',
-        titleStart: 'Ciao, sono ', titleAccent: 'Matte.',
-        body: 'Vivo a Barcellona. Vengo dalla vendita: ascolto, spiego semplice e resto al tuo fianco anche dopo il lancio.',
-        chips: ['Landing page', 'Siti', 'Web app', 'CMS', 'Newsletter'],
-        buttons: [{ label: 'Parliamone', kind: 'primary', open: 'hello' }],
-      },
-      klienta: {
-        eyebrow: '02 / Klienta · Prodotto SaaS',
-        titleStart: "L'app con il nome del tuo ", titleAccent: 'studio.',
-        body: "Prenotazioni, appello, pacchetti e pagamenti per studi di yoga e Pilates. Nata dall'app di Sciaram33, la costruisco con il mio socio Ale.",
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/klienta', kind: 'primary' },
-          { label: 'klienta.app ↗', href: 'https://klienta.app', kind: 'ghost', external: true },
-        ],
-      },
-      sciaram33: {
-        eyebrow: '03 / Sciaram33 · Pilates e yoga',
-        titleStart: "Dal sito all'", titleAccent: 'app.',
-        body: 'Uno studio a Mazara del Vallo: prima il sito, poi l\'app con cui lavora ogni giorno.',
-        chips: ['Sito pubblico', 'App clienti con PIN', 'Area admin'],
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/sciaram33', kind: 'primary' },
-          { label: 'Il sito ↗', href: 'https://www.sciaram33.it', kind: 'ghost', external: true },
-        ],
-      },
-      wth: {
-        eyebrow: '04 / Wooden Tree House',
-        titleStart: 'Una casetta, una ', titleAccent: 'community.',
-        body: 'Il mio progetto dal 2015, vicino a Bologna. Il sito tiene insieme tutto:',
-        chips: ['La casetta', 'Bar su ruote', 'Allestimenti', 'Feste', 'Shop'],
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/wooden-tree-house', kind: 'primary' },
-          { label: 'Il sito ↗', href: 'https://www.woodentreehousesgp.com', kind: 'ghost', external: true },
-        ],
-      },
-      semmi: {
-        eyebrow: '05 / Macelleria Da Semmi',
-        titleStart: 'Ordini su ', titleAccent: 'WhatsApp.',
-        body: "Una bottega con oltre cinquant'anni di storia a Pieve di Cento. Una pagina sola che porta ordini al bancone.",
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/macelleria-da-semmi', kind: 'primary' },
-          { label: 'Il sito ↗', href: 'https://macelleria-da-semmi.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      nicole: {
-        eyebrow: '06 / Nutrizionista',
-        titleStart: 'Fiducia al ', titleAccent: 'primo sguardo.',
-        body: 'Il sito di Nicole Belentani, biologa nutrizionista: chi è, come lavora, come prenotare.',
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/nicole-belentani', kind: 'primary' },
-          { label: 'Il sito ↗', href: 'https://nicolebelentani.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      ponte: {
-        eyebrow: '07 / Il Ponte · Barcellona',
-        titleStart: 'Il menù del giorno, ', titleAccent: 'da solo.',
-        body: 'Un pizza bar italiano a Mercabarna: il titolare cambia il PDF del menù ed è subito online.',
-        buttons: [
-          { label: 'Leggi il caso', href: '#work/il-ponte', kind: 'primary' },
-          { label: 'Il sito ↗', href: 'https://ilponte.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      hello: {
-        eyebrow: '08 / Scrivimi',
-        titleStart: "Hai un'", titleAccent: 'idea?',
-        body: 'Raccontamela. La prima chiamata è gratuita e ti rispondo entro 24 ore.',
-        buttons: [
-          { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
-          { label: 'Prenota una call', kind: 'ghost', calendly: true },
-          { label: 'Email', href: EMAIL, kind: 'ghost' },
-        ],
-      },
+    labels: {
+      klienta: ['APP', 'PRENOTAZIONI'],
+      sciaram33: ['PILATES', '& YOGA'],
+      wth: ['CASA', "SULL'ALBERO"],
+      semmi: ['MACELLERIA'],
+      nicole: ['NUTRIZIONISTA'],
+      ponte: ['PIZZERIA'],
+      about: ['CHI SONO', '& CONTATTI'],
+    },
+    eyebrows: {
+      klienta: 'App prenotazioni · Klienta',
+      sciaram33: 'Pilates & yoga · Sciaram33',
+      wth: "Casa sull'albero · Wooden Tree House",
+      semmi: 'Macelleria · Da Semmi',
+      nicole: 'Nutrizionista · Nicole Belentani',
+      ponte: 'Pizzeria · Il Ponte, Barcellona',
+    },
+    about: {
+      eyebrow: 'Chi sono & contatti',
+      titleStart: 'Ciao, sono ', titleAccent: 'Matte.',
+      body: 'Vivo a Barcellona. Vengo dalla vendita: ascolto, spiego semplice e resto al tuo fianco anche dopo il lancio.',
+      chips: ['Siti', 'Landing page', 'Web app', 'CMS', 'Newsletter'],
+      contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
+      buttons: [
+        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'Prenota una call', kind: 'ghost', calendly: true },
+        { label: 'Email', href: EMAIL, kind: 'ghost' },
+      ],
     },
   },
   en: {
-    word: 'PROJECTS',
+    word: 'PORTFOLIO',
     tagline: ['I build websites and ', 'web apps', ' for small businesses.'],
     pill: 'Pick a container ↓',
     eyebrow: "Matteo D'Angelo · Web designer · Barcelona",
     talk: "Let's talk ↗",
     links: [
-      { label: 'about', open: 'about' },
       { label: 'projects', open: 'klienta' },
-      { label: 'contact', open: 'hello' },
+      { label: 'about & contact', open: 'about' },
     ],
     openPrefix: 'Open',
     close: 'Close',
-    labels: { ...projectLabels, about: ['ABOUT', 'ME'], hello: ['SAY', 'HELLO'] },
-    cards: {
-      about: {
-        eyebrow: '01 / About me',
-        titleStart: "Hi, I'm ", titleAccent: 'Matte.',
-        body: "I live in Barcelona. I come from sales: I listen, explain things simply and stay by your side after launch.",
-        chips: ['Landing pages', 'Websites', 'Web apps', 'CMS', 'Newsletters'],
-        buttons: [{ label: "Let's talk", kind: 'primary', open: 'hello' }],
-      },
-      klienta: {
-        eyebrow: '02 / Klienta · SaaS product',
-        titleStart: "The app with your studio's ", titleAccent: 'name.',
-        body: 'Bookings, attendance, packages and payments for yoga and Pilates studios. Born from the Sciaram33 app, built with my co-founder Ale.',
-        buttons: [
-          { label: 'Read the case', href: '#work/klienta', kind: 'primary' },
-          { label: 'klienta.app ↗', href: 'https://klienta.app', kind: 'ghost', external: true },
-        ],
-      },
-      sciaram33: {
-        eyebrow: '03 / Sciaram33 · Pilates and yoga',
-        titleStart: 'From website to ', titleAccent: 'app.',
-        body: 'A studio in Sicily: first the website, then the app it runs on every day.',
-        chips: ['Public website', 'Client app with PIN', 'Admin area'],
-        buttons: [
-          { label: 'Read the case', href: '#work/sciaram33', kind: 'primary' },
-          { label: 'The site ↗', href: 'https://www.sciaram33.it', kind: 'ghost', external: true },
-        ],
-      },
-      wth: {
-        eyebrow: '04 / Wooden Tree House',
-        titleStart: 'A treehouse, a ', titleAccent: 'community.',
-        body: 'My own project since 2015, near Bologna. The site brings it all together:',
-        chips: ['The treehouse', 'Bar on wheels', 'Custom builds', 'Parties', 'Shop'],
-        buttons: [
-          { label: 'Read the case', href: '#work/wooden-tree-house', kind: 'primary' },
-          { label: 'The site ↗', href: 'https://www.woodentreehousesgp.com', kind: 'ghost', external: true },
-        ],
-      },
-      semmi: {
-        eyebrow: '05 / Macelleria Da Semmi',
-        titleStart: 'Orders on ', titleAccent: 'WhatsApp.',
-        body: 'A butcher with over fifty years of history near Bologna. One page that brings orders to the counter.',
-        buttons: [
-          { label: 'Read the case', href: '#work/macelleria-da-semmi', kind: 'primary' },
-          { label: 'The site ↗', href: 'https://macelleria-da-semmi.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      nicole: {
-        eyebrow: '06 / Nutritionist',
-        titleStart: 'Trust at ', titleAccent: 'first sight.',
-        body: "Nicole Belentani's site, nutritionist biologist: who she is, how she works, how to book.",
-        buttons: [
-          { label: 'Read the case', href: '#work/nicole-belentani', kind: 'primary' },
-          { label: 'The site ↗', href: 'https://nicolebelentani.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      ponte: {
-        eyebrow: '07 / Il Ponte · Barcelona',
-        titleStart: 'Menu of the day, ', titleAccent: 'by itself.',
-        body: 'An Italian pizza bar at Mercabarna: the owner swaps the menu PDF and it is online.',
-        buttons: [
-          { label: 'Read the case', href: '#work/il-ponte', kind: 'primary' },
-          { label: 'The site ↗', href: 'https://ilponte.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      hello: {
-        eyebrow: '08 / Say hello',
-        titleStart: 'Got an ', titleAccent: 'idea?',
-        body: "Tell me about it. The first call is free and I'll reply within 24 hours.",
-        buttons: [
-          { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
-          { label: 'Book a call', kind: 'ghost', calendly: true },
-          { label: 'Email', href: EMAIL, kind: 'ghost' },
-        ],
-      },
+    labels: {
+      klienta: ['BOOKING', 'APP'],
+      sciaram33: ['PILATES', '& YOGA'],
+      wth: ['TREE', 'HOUSE'],
+      semmi: ['BUTCHER'],
+      nicole: ['NUTRITIONIST'],
+      ponte: ['PIZZERIA'],
+      about: ['ABOUT', '& CONTACT'],
+    },
+    eyebrows: {
+      klienta: 'Booking app · Klienta',
+      sciaram33: 'Pilates & yoga · Sciaram33',
+      wth: 'Tree house · Wooden Tree House',
+      semmi: 'Butcher · Da Semmi',
+      nicole: 'Nutritionist · Nicole Belentani',
+      ponte: 'Pizzeria · Il Ponte, Barcelona',
+    },
+    about: {
+      eyebrow: 'About & contact',
+      titleStart: "Hi, I'm ", titleAccent: 'Matte.',
+      body: 'I live in Barcelona. I come from sales: I listen, explain things simply and stay by your side after launch.',
+      chips: ['Websites', 'Landing pages', 'Web apps', 'CMS', 'Newsletters'],
+      contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
+      buttons: [
+        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'Book a call', kind: 'ghost', calendly: true },
+        { label: 'Email', href: EMAIL, kind: 'ghost' },
+      ],
     },
   },
   es: {
-    word: 'PROYECTOS',
-    tagline: ['Construyo webs y ', 'web apps', ' para pequeños negocios.'],
+    word: 'PORTFOLIO',
+    tagline: ['Creo webs y ', 'web apps', ' para pequeños negocios.'],
     pill: 'Elige un contenedor ↓',
     eyebrow: "Matteo D'Angelo · Diseñador web · Barcelona",
     talk: 'Hablemos ↗',
     links: [
-      { label: 'sobre mí', open: 'about' },
       { label: 'proyectos', open: 'klienta' },
-      { label: 'contacto', open: 'hello' },
+      { label: 'sobre mí y contacto', open: 'about' },
     ],
     openPrefix: 'Abrir',
     close: 'Cerrar',
-    labels: { ...projectLabels, about: ['SOBRE', 'MÍ'], hello: ['HABLEMOS'] },
-    cards: {
-      about: {
-        eyebrow: '01 / Sobre mí',
-        titleStart: 'Hola, soy ', titleAccent: 'Matte.',
-        body: 'Vivo en Barcelona. Vengo de las ventas: escucho, explico las cosas fácil y sigo a tu lado después del lanzamiento.',
-        chips: ['Landing pages', 'Webs', 'Web apps', 'CMS', 'Newsletter'],
-        buttons: [{ label: 'Hablemos', kind: 'primary', open: 'hello' }],
-      },
-      klienta: {
-        eyebrow: '02 / Klienta · Producto SaaS',
-        titleStart: 'La app con el nombre de tu ', titleAccent: 'estudio.',
-        body: 'Reservas, asistencia, bonos y pagos para estudios de yoga y Pilates. Nació de la app de Sciaram33 y la construyo con mi socio Ale.',
-        buttons: [
-          { label: 'Leer el caso', href: '#work/klienta', kind: 'primary' },
-          { label: 'klienta.app ↗', href: 'https://klienta.app', kind: 'ghost', external: true },
-        ],
-      },
-      sciaram33: {
-        eyebrow: '03 / Sciaram33 · Pilates y yoga',
-        titleStart: 'De la web a la ', titleAccent: 'app.',
-        body: 'Un estudio en Sicilia: primero la web, luego la app con la que trabaja cada día.',
-        chips: ['Web pública', 'App clientes con PIN', 'Área de admin'],
-        buttons: [
-          { label: 'Leer el caso', href: '#work/sciaram33', kind: 'primary' },
-          { label: 'La web ↗', href: 'https://www.sciaram33.it', kind: 'ghost', external: true },
-        ],
-      },
-      wth: {
-        eyebrow: '04 / Wooden Tree House',
-        titleStart: 'Una casa del árbol, una ', titleAccent: 'comunidad.',
-        body: 'Mi proyecto desde 2015, cerca de Bolonia. La web lo reúne todo:',
-        chips: ['La casa', 'Bar sobre ruedas', 'Construcciones', 'Fiestas', 'Tienda'],
-        buttons: [
-          { label: 'Leer el caso', href: '#work/wooden-tree-house', kind: 'primary' },
-          { label: 'La web ↗', href: 'https://www.woodentreehousesgp.com', kind: 'ghost', external: true },
-        ],
-      },
-      semmi: {
-        eyebrow: '05 / Macelleria Da Semmi',
-        titleStart: 'Pedidos por ', titleAccent: 'WhatsApp.',
-        body: 'Una carnicería con más de cincuenta años de historia cerca de Bolonia. Una sola página que lleva pedidos al mostrador.',
-        buttons: [
-          { label: 'Leer el caso', href: '#work/macelleria-da-semmi', kind: 'primary' },
-          { label: 'La web ↗', href: 'https://macelleria-da-semmi.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      nicole: {
-        eyebrow: '06 / Nutricionista',
-        titleStart: 'Confianza a ', titleAccent: 'primera vista.',
-        body: 'La web de Nicole Belentani, bióloga nutricionista: quién es, cómo trabaja, cómo reservar.',
-        buttons: [
-          { label: 'Leer el caso', href: '#work/nicole-belentani', kind: 'primary' },
-          { label: 'La web ↗', href: 'https://nicolebelentani.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      ponte: {
-        eyebrow: '07 / Il Ponte · Barcelona',
-        titleStart: 'El menú del día, ', titleAccent: 'solo.',
-        body: 'Un pizza bar italiano en Mercabarna: el dueño cambia el PDF del menú y ya está online.',
-        buttons: [
-          { label: 'Leer el caso', href: '#work/il-ponte', kind: 'primary' },
-          { label: 'La web ↗', href: 'https://ilponte.vercel.app/', kind: 'ghost', external: true },
-        ],
-      },
-      hello: {
-        eyebrow: '08 / Escríbeme',
-        titleStart: '¿Tienes una ', titleAccent: 'idea?',
-        body: 'Cuéntamela. La primera llamada es gratuita y te respondo en 24 horas.',
-        buttons: [
-          { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
-          { label: 'Reserva una llamada', kind: 'ghost', calendly: true },
-          { label: 'Email', href: EMAIL, kind: 'ghost' },
-        ],
-      },
+    labels: {
+      klienta: ['APP DE', 'RESERVAS'],
+      sciaram33: ['PILATES', 'Y YOGA'],
+      wth: ['CASA DEL', 'ÁRBOL'],
+      semmi: ['CARNICERÍA'],
+      nicole: ['NUTRICIONISTA'],
+      ponte: ['PIZZERÍA'],
+      about: ['SOBRE MÍ', '& CONTACTO'],
+    },
+    eyebrows: {
+      klienta: 'App de reservas · Klienta',
+      sciaram33: 'Pilates y yoga · Sciaram33',
+      wth: 'Casa del árbol · Wooden Tree House',
+      semmi: 'Carnicería · Da Semmi',
+      nicole: 'Nutricionista · Nicole Belentani',
+      ponte: 'Pizzería · Il Ponte, Barcelona',
+    },
+    about: {
+      eyebrow: 'Sobre mí y contacto',
+      titleStart: 'Hola, soy ', titleAccent: 'Matte.',
+      body: 'Vivo en Barcelona. Vengo de las ventas: escucho, explico las cosas fácil y sigo a tu lado después del lanzamiento.',
+      chips: ['Webs', 'Landing pages', 'Web apps', 'CMS', 'Newsletter'],
+      contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
+      buttons: [
+        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'Reservar llamada', kind: 'ghost', calendly: true },
+        { label: 'Email', href: EMAIL, kind: 'ghost' },
+      ],
     },
   },
 }

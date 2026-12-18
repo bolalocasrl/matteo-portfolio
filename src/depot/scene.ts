@@ -3,13 +3,14 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 // ---------- Containers of the pile ----------
 
-export type ContainerId = 'klienta' | 'sciaram33' | 'wth' | 'semmi' | 'nicole' | 'ponte' | 'about' | 'hello'
+export type ContainerId = 'klienta' | 'sciaram33' | 'wth' | 'semmi' | 'nicole' | 'ponte' | 'about'
 
-type Size = 'std' | 'hero' | 'cube'
+type Size = 'std' | 'hero' | 'cube' | 'about'
 const SIZES: Record<Size, { L: number; H: number; D: number }> = {
   std: { L: 252, H: 104, D: 104 },
   hero: { L: 430, H: 158, D: 140 },
   cube: { L: 142, H: 96, D: 112 },
+  about: { L: 196, H: 100, D: 112 },
 }
 
 interface Spec {
@@ -25,8 +26,7 @@ interface Spec {
 const SPECS: Spec[] = [
   { id: 'semmi', size: 'std', color: '#B5412F', ink: '#FFFFFF', pos: [352, 575, 34], rot: [0.22, -0.52, 0.27] },
   { id: 'klienta', size: 'hero', color: '#1F7A4A', ink: '#FFFFFF', pos: [676, 620, 0], rot: [0.14, 0.06, 0] },
-  { id: 'about', size: 'cube', color: '#D7E2EA', ink: '#0C0C0C', pos: [560, 500, -6], rot: [0.16, 0.2, 0] },
-  { id: 'hello', size: 'cube', color: '#7621B0', ink: '#FFFFFF', pos: [556, 410, -14], rot: [0.18, 0.14, 0] },
+  { id: 'about', size: 'about', color: '#7621B0', ink: '#FFFFFF', pos: [560, 492, -6], rot: [0.16, 0.2, 0] },
   { id: 'sciaram33', size: 'std', color: '#8C3B3B', ink: '#FFFFFF', pos: [792, 474, -40], rot: [0.24, -0.2, -0.4] },
   { id: 'wth', size: 'std', color: '#6E4B2E', ink: '#FFFFFF', pos: [1000, 592, 28], rot: [0.22, -0.4, -0.4] },
   { id: 'nicole', size: 'std', color: '#2E6B5E', ink: '#FFFFFF', pos: [1196, 616, 120], rot: [0.2, -0.28, -0.32] },
@@ -35,10 +35,8 @@ const SPECS: Spec[] = [
 
 // Who drops when a support is lifted
 const DEPENDENTS: Partial<Record<ContainerId, { id: ContainerId; dy: number; rz?: number; rx?: number }[]>> = {
-  about: [{ id: 'hello', dy: 90 }],
   klienta: [
     { id: 'about', dy: 194 },
-    { id: 'hello', dy: 194 },
     { id: 'sciaram33', dy: 126, rz: 0.3, rx: -0.05 },
   ],
 }
@@ -74,11 +72,17 @@ export interface DepotOptions {
   reducedMotion: boolean
   onCard: (id: ContainerId | null, rect: Rect | null) => void
   onOpen: (id: ContainerId | null, fullyOpen: boolean) => void
+  onDoor?: (dir: -1 | 1) => void
+  logos?: Partial<Record<ContainerId, LabelLogo>>
 }
+
+// Small client logo drawn next to the label
+export interface LabelLogo { src?: string; text?: string; bg?: string; fg?: string; wide?: boolean }
 
 export interface Depot {
   request: (id: ContainerId) => void
   setLabels: (labels: Record<ContainerId, string[]>) => void
+  setDoorImages: (id: ContainerId, prev: string | null, next: string | null) => void
   relayout: () => void
   destroy: () => void
 }
@@ -90,6 +94,8 @@ interface Box {
   doorL: THREE.Group
   doorR: THREE.Group
   label: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  doorImgL: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  doorImgR: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
   homePos: THREE.Vector3
   homeQuat: THREE.Quaternion
   doorOpen: number
@@ -182,17 +188,70 @@ export function createDepot(opts: DepotOptions): Depot {
     return m
   }
 
-  function labelTexture(lines: string[], ink: string, w: number, h: number) {
+  // Images (logos, slides) loaded once and shared
+  const imgCache = new Map<string, HTMLImageElement>()
+  function loadImg(src: string, onLoad: () => void) {
+    let im = imgCache.get(src)
+    if (im && im.complete && im.naturalWidth) return im
+    if (!im) { im = new Image(); im.src = src; imgCache.set(src, im) }
+    im.addEventListener('load', onLoad, { once: true })
+    return null
+  }
+  function rrect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    g.beginPath()
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r)
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath()
+  }
+
+  function labelTexture(lines: string[], ink: string, w: number, h: number, code: string, logo?: LabelLogo) {
     const cw = 1024
     const ch = Math.round((1024 * h) / w)
     const c = document.createElement('canvas')
     c.width = cw; c.height = ch
     const g = c.getContext('2d')!
+
+    // container markings (owner code, size/type), like real boxes
+    g.fillStyle = ink
+    g.globalAlpha = 0.55
+    g.font = `800 ${Math.round(ch * 0.07)}px "Manrope", sans-serif`
+    g.textAlign = 'right'
+    g.fillText(code, cw * 0.955, ch * 0.15)
+    g.font = `700 ${Math.round(ch * 0.055)}px "Manrope", sans-serif`
+    g.fillText('22G1 · MAX GROSS 30.480 KG', cw * 0.955, ch * 0.92)
+    g.globalAlpha = 1
+    g.textAlign = 'left'
+
+    // logo badge on the left
+    let x0 = cw * 0.075
+    if (logo) {
+      const bh = ch * 0.4
+      const bw = logo.wide ? bh * 2.1 : bh
+      const bx = x0, by = (ch - bh) / 2
+      const im = logo.src ? loadImg(logo.src, () => redrawLabels()) : null
+      if (logo.bg) { g.fillStyle = logo.bg; rrect(g, bx, by, bw, bh, bh * 0.22); g.fill() }
+      if (im) {
+        const pad = logo.bg ? bh * 0.12 : 0
+        const r = Math.min((bw - 2 * pad) / im.naturalWidth, (bh - 2 * pad) / im.naturalHeight)
+        const iw = im.naturalWidth * r, ih = im.naturalHeight * r
+        g.save(); rrect(g, bx, by, bw, bh, bh * 0.22); g.clip()
+        g.drawImage(im, bx + (bw - iw) / 2, by + (bh - ih) / 2, iw, ih)
+        g.restore()
+      } else if (logo.text) {
+        g.fillStyle = logo.fg || '#000'
+        g.font = `italic 700 ${Math.round(bh * 0.46)}px Georgia, serif`
+        g.textAlign = 'center'; g.textBaseline = 'middle'
+        g.fillText(logo.text, bx + bw / 2, by + bh / 2 + bh * 0.02)
+        g.textAlign = 'left'
+      }
+      x0 = bx + bw + cw * 0.04
+    }
+
+    const maxW = cw * 0.92 - x0
     let fs = ch * (lines.length > 1 ? 0.27 : 0.3)
     const font = (s: number) => `900 ${s}px "Archivo X", "Archivo", sans-serif`
     g.font = font(fs)
     const widest = Math.max(...lines.map(l => g.measureText(l).width))
-    if (widest > cw * 0.82) fs *= (cw * 0.82) / widest
+    if (widest > maxW) fs *= maxW / widest
     g.font = font(fs)
     g.fillStyle = ink
     g.textBaseline = 'alphabetic'
@@ -200,7 +259,7 @@ export function createDepot(opts: DepotOptions): Depot {
     const capH = fs * 0.72
     const total = capH + lineH * (lines.length - 1)
     const y0 = (ch - total) / 2 + capH
-    lines.forEach((l, i) => g.fillText(l, cw * 0.075, y0 + i * lineH))
+    lines.forEach((l, i) => g.fillText(l, x0, y0 + i * lineH))
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 4
@@ -236,30 +295,68 @@ export function createDepot(opts: DepotOptions): Depot {
     const dW = L / 2 - F
     const dH = H - 2 * F
     const rodMat = plain('#d8d3cb', 0.4, 0.1)
+    const darkMat = plain(new THREE.Color(col).multiplyScalar(0.55), 0.5)
+    // corner castings
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const cc = new THREE.Mesh(new THREE.BoxGeometry(F * 1.5, F * 1.3, F * 1.5), darkMat)
+      cc.position.set(sx * (L / 2 - F * 0.65), sy * (H / 2 - F * 0.55), sz * (D / 2 - F * 0.65))
+      cc.castShadow = true
+      group.add(cc)
+    }
     const makeDoor = (side: -1 | 1) => {
       const pivot = new THREE.Group()
       pivot.position.set(side * (L / 2 - F), 0, D / 2 - F / 2)
+      pivot.userData.door = side
       const panel = wall(dW, dH, T, col, 5, dW)
       panel.position.x = -side * (dW / 2)
       pivot.add(panel)
-      for (const f of [0.32, 0.72]) {
-        const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, dH * 0.92, 8), rodMat)
-        rod.position.set(-side * dW * f, 0, -T / 2 - 1.6)
+      // lock rods with cam keepers and handles, on the outside like a real box
+      for (const f of [0.3, 0.7]) {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, dH * 0.96, 8), rodMat)
+        rod.position.set(-side * dW * f, 0, T / 2 + 1.5)
         rod.castShadow = true
         pivot.add(rod)
+        for (const sy of [-1, 1]) {
+          const keeper = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 3), darkMat)
+          keeper.position.set(-side * dW * f, sy * dH * 0.47, T / 2 + 1.5)
+          pivot.add(keeper)
+        }
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(1.6, dH * 0.16, 2), rodMat)
+        handle.position.set(-side * dW * f + side * 3.2, -dH * 0.12, T / 2 + 3)
+        pivot.add(handle)
       }
+      // hinges
+      for (const fy of [-0.36, 0, 0.36]) {
+        const hg = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 6, 8), darkMat)
+        hg.position.set(0, dH * fy, T / 2 + 0.5)
+        pivot.add(hg)
+      }
+      // inside of the door: next/previous slide
+      const img = new THREE.Mesh(
+        new THREE.PlaneGeometry(dW * 0.86, dH * 0.8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }),
+      )
+      img.rotation.y = Math.PI
+      img.position.set(-side * dW / 2, 0, -T / 2 - 0.8)
+      img.visible = false
+      pivot.add(img)
+      pivot.userData.img = img
       group.add(pivot)
       return pivot
     }
     const doorL = makeDoor(-1)
     const doorR = makeDoor(1)
+    // data plate on the right door
+    const plateMesh = new THREE.Mesh(new THREE.BoxGeometry(dW * 0.2, dH * 0.13, 1), plain('#cfd2d4', 0.35, 0.2))
+    plateMesh.position.set(-dW * 0.86, -dH * 0.3, T / 2 + 0.6)
+    doorR.add(plateMesh)
 
     // label
     const label = new THREE.Mesh(
       new THREE.PlaneGeometry(L - 2 * F, H - 2 * F),
       new THREE.MeshBasicMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }),
     )
-    label.position.z = D / 2 - F / 2 + T / 2 + 2.2
+    label.position.z = D / 2 - F / 2 + T / 2 + 6.5
     group.add(label)
 
     group.position.set(spec.pos[0], -spec.pos[1], spec.pos[2])
@@ -269,6 +366,7 @@ export function createDepot(opts: DepotOptions): Depot {
 
     return {
       spec, L, H, D, group, doorL, doorR, label,
+      doorImgL: doorL.userData.img, doorImgR: doorR.userData.img,
       homePos: group.position.clone(),
       homeQuat: group.quaternion.clone(),
       doorOpen: 0,
@@ -276,15 +374,79 @@ export function createDepot(opts: DepotOptions): Depot {
   })
   const byId = (id: ContainerId) => boxes.find(b => b.spec.id === id)!
 
+  const CODES: Record<ContainerId, string> = {
+    klienta: 'MDAU 260417 3', sciaram33: 'MDAU 330915 1', wth: 'MDAU 120712 8',
+    semmi: 'MDAU 501974 2', nicole: 'MDAU 200118 6', ponte: 'MDAU 080402 5', about: 'MDAU 000001 0',
+  }
+  let lastLabels = opts.labels
+  let redrawQueued = false
+  function redrawLabels() {
+    if (redrawQueued) return
+    redrawQueued = true
+    requestAnimationFrame(() => { redrawQueued = false; setLabels(lastLabels) })
+  }
   function setLabels(labels: Record<ContainerId, string[]>) {
+    lastLabels = labels
     for (const b of boxes) {
       const old = b.label.material.map
-      b.label.material.map = labelTexture(labels[b.spec.id], b.spec.ink, b.L - 2 * F, b.H - 2 * F)
+      b.label.material.map = labelTexture(labels[b.spec.id], b.spec.ink, b.L - 2 * F, b.H - 2 * F, CODES[b.spec.id], opts.logos?.[b.spec.id])
       b.label.material.needsUpdate = true
       old?.dispose()
     }
   }
   setLabels(opts.labels)
+
+  // ---------- Slides on the inside of the doors ----------
+
+  function doorTexture(src: string, dir: -1 | 1, w: number, h: number, mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>) {
+    const im = loadImg(src, () => { if (mesh.userData.src === src) paint() })
+    function paint() {
+      const img = imgCache.get(src)!
+      const cw = 512, ch = Math.round((512 * h) / w)
+      const c = document.createElement('canvas')
+      c.width = cw; c.height = ch
+      const g = c.getContext('2d')!
+      g.save(); rrect(g, 0, 0, cw, ch, 22); g.clip()
+      const r = Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
+      g.drawImage(img, (cw - img.naturalWidth * r) / 2, 0, img.naturalWidth * r, img.naturalHeight * r)
+      const gr = g.createLinearGradient(0, 0, 0, ch)
+      gr.addColorStop(0, 'rgba(10,12,20,.15)'); gr.addColorStop(1, 'rgba(10,12,20,.55)')
+      g.fillStyle = gr; g.fillRect(0, 0, cw, ch)
+      g.restore()
+      // arrow button
+      const R = Math.min(cw, ch) * 0.16
+      g.fillStyle = 'rgba(255,255,255,.94)'
+      g.beginPath(); g.arc(cw / 2, ch / 2, R, 0, Math.PI * 2); g.fill()
+      g.strokeStyle = '#141622'; g.lineWidth = R * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'
+      const ax = cw / 2, ay = ch / 2, a = R * 0.42
+      g.beginPath()
+      g.moveTo(ax - dir * a, ay); g.lineTo(ax + dir * a, ay)
+      g.moveTo(ax + dir * a * 0.15, ay - a * 0.85); g.lineTo(ax + dir * a, ay); g.lineTo(ax + dir * a * 0.15, ay + a * 0.85)
+      g.stroke()
+      const tex = new THREE.CanvasTexture(c)
+      tex.colorSpace = THREE.SRGBColorSpace
+      tex.anisotropy = 4
+      const old = mesh.material.map
+      mesh.material.map = tex
+      mesh.material.opacity = 1
+      mesh.material.needsUpdate = true
+      mesh.visible = true
+      old?.dispose()
+    }
+    if (im) paint()
+  }
+  function setDoorImages(id: ContainerId, prev: string | null, next: string | null) {
+    const b = byId(id)
+    const dW = b.L / 2 - F, dH = b.H - 2 * F
+    for (const [mesh, src, dir] of [[b.doorImgL, prev, -1], [b.doorImgR, next, 1]] as const) {
+      mesh.userData.src = src
+      if (!src) { mesh.visible = false; continue }
+      doorTexture(src, dir, dW * 0.86, dH * 0.8, mesh)
+    }
+  }
+  function clearDoorImages(b: Box) {
+    for (const m of [b.doorImgL, b.doorImgR]) { m.visible = false; m.userData.src = null }
+  }
 
   // ---------- Crane ----------
 
@@ -303,11 +465,33 @@ export function createDepot(opts: DepotOptions): Depot {
   trolley.add(tBody, hub)
   trolley.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true })
   const cable = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1, 8), plain('#d9d6d0', 0.4))
+  const hazard = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 16
+    const g = c.getContext('2d')!
+    g.fillStyle = '#F2B705'; g.fillRect(0, 0, 256, 16)
+    g.fillStyle = '#16171c'
+    for (let x = -16; x < 272; x += 32) { g.beginPath(); g.moveTo(x, 16); g.lineTo(x + 16, 0); g.lineTo(x + 32, 0); g.lineTo(x + 16, 16); g.fill() }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 })
+  })()
+  const yellow = plain('#F2B705', 0.45)
+  const dark = plain('#2a2c33', 0.5, 0.2)
+  // trolley details: yellow band and a warning beacon
+  const band = new THREE.Mesh(new THREE.BoxGeometry(63, 6, 31), yellow); band.position.y = -6
+  const beaconMat = new THREE.MeshBasicMaterial({ color: '#FF8A1F' })
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 10), beaconMat); beacon.position.set(0, 18, 8)
+  const beaconBase = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 3, 16), dark); beaconBase.position.set(0, 15.5, 8)
+  trolley.add(band, beacon, beaconBase)
   const spreader = new THREE.Group()
-  const plate = new THREE.Mesh(new RoundedBoxGeometry(58, 22, 30, 2, 5), steel)
+  const plate = new THREE.Mesh(new RoundedBoxGeometry(58, 22, 30, 2, 5), yellow)
   const knob = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 8, 16), steel); knob.position.y = 14
-  const sBar = new THREE.Mesh(new THREE.BoxGeometry(90, 6, 10), steel); sBar.position.y = -12
+  const sBar = new THREE.Mesh(new THREE.BoxGeometry(110, 7, 12), hazard); sBar.position.y = -12
   spreader.add(plate, knob, sBar)
+  for (const x of [-50, 50]) {
+    const lock = new THREE.Mesh(new THREE.ConeGeometry(3.2, 7, 10), dark)
+    lock.rotation.x = Math.PI; lock.position.set(x, -19, 0)
+    spreader.add(lock)
+  }
   spreader.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true })
   scene.add(rail, bolts, trolley, cable, spreader)
 
@@ -569,6 +753,7 @@ export function createDepot(opts: DepotOptions): Depot {
 
   async function closeBox(b: Box) {
     opts.onCard(null, null)
+    wait(0.2).then(() => { if (open !== b) clearDoorImages(b) })
     opts.onOpen(b.spec.id, false)
     openState = 'moving'
     await tween(0.17, ease.inQuad, v => setDoors(b, 1 - v))
@@ -615,14 +800,19 @@ export function createDepot(opts: DepotOptions): Depot {
 
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
-  function hit(e: PointerEvent): ContainerId | null {
+  function hit(e: PointerEvent): { id: ContainerId; door: -1 | 1 | 0 } | null {
     pointer.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1)
     raycaster.setFromCamera(pointer, camera)
     const hits = raycaster.intersectObjects(boxes.map(b => b.group), true)
     for (const h of hits) {
       let o: THREE.Object3D | null = h.object
-      while (o && !o.userData.id) o = o.parent
-      if (o) return o.userData.id as ContainerId
+      let door: -1 | 1 | 0 = 0
+      while (o && !o.userData.id) { if (o.userData.door) door = o.userData.door; o = o.parent }
+      if (o) {
+        const id = o.userData.id as ContainerId
+        const isOpen = open?.spec.id === id && openState === 'hanging' && (open?.doorOpen ?? 0) > 0.9
+        return { id, door: isOpen ? door : 0 }
+      }
     }
     return null
   }
@@ -631,8 +821,11 @@ export function createDepot(opts: DepotOptions): Depot {
   const onDown = (e: PointerEvent) => { downAt = { x: e.clientX, y: e.clientY } }
   const onUp = (e: PointerEvent) => {
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return
-    const id = hit(e)
-    if (id) request(id)
+    const h = hit(e)
+    if (!h) return
+    const side = h.door ? (h.door < 0 ? byId(h.id).doorImgL : byId(h.id).doorImgR) : null
+    if (side && side.visible && opts.onDoor) opts.onDoor(h.door as -1 | 1)
+    else request(h.id)
   }
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
@@ -651,6 +844,7 @@ export function createDepot(opts: DepotOptions): Depot {
       tw.update?.(tw.ease(tw.t / tw.dur))
       if (tw.t >= tw.dur) { tweens.splice(i, 1); tw.done() }
     }
+    beaconMat.color.set(openState === 'moving' && Math.floor(now / 260) % 2 === 0 ? '#FFD27A' : '#FF8A1F')
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)
   }
@@ -664,6 +858,7 @@ export function createDepot(opts: DepotOptions): Depot {
   return {
     request,
     setLabels,
+    setDoorImages,
     relayout: layout,
     destroy() {
       cancelAnimationFrame(raf)

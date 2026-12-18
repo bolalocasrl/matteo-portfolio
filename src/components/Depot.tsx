@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
-import { depotText, CONTAINER_ORDER } from '../depot/content'
+import { depotText, CONTAINER_ORDER, LOGOS } from '../depot/content'
 import { getProjectSlides, CAROUSEL_UI, type ProjectId } from '../depot/slides'
 import { openCalendly } from './CalendlyButton'
 
@@ -16,6 +16,8 @@ export default function Depot() {
   const depot = useRef<DepotApi | null>(null)
   const langRef = useRef(lang)
   langRef.current = lang
+  // the open carousel listens to clicks on the container doors
+  const doorHandler = useRef<((dir: -1 | 1) => void) | null>(null)
 
   const [card, setCard] = useState<{ id: ContainerId; rect: Rect } | null>(null)
   const [openId, setOpenId] = useState<ContainerId | null>(null)
@@ -42,15 +44,17 @@ export default function Depot() {
           canvas: canvasRef.current,
           wordEl: wordRef.current,
           labels: depotText[langRef.current].labels,
+          logos: LOGOS,
           reducedMotion: reduced,
           onCard: (id, rect) => {
             if (id && rect) { setCard({ id, rect }); requestAnimationFrame(() => setShow(true)) }
             else { setShow(false); setCard(null) }
           },
           onOpen: id => setOpenId(id),
+          onDoor: dir => doorHandler.current?.(dir),
         })
       } catch {
-        // No WebGL: the page still works through the menu and the links
+        // No WebGL: the page still works through the menu
       }
       // Entrance
       const els = rootRef.current ? Array.from(rootRef.current.querySelectorAll<HTMLElement>('.rv')) : []
@@ -81,20 +85,21 @@ export default function Depot() {
     depot.current?.relayout()
   }, [lang])
 
-  const content = card ? text.cards[card.id] : null
-  // If the text doesn't fit inside the container, move it to a sheet just under it
+  const isProject = !!card && card.id !== 'about'
+
+  // If the content doesn't fit inside the container, move it to a sheet just under it
   useLayoutEffect(() => {
     setOverflow(false)
   }, [card?.id])
   useLayoutEffect(() => {
     const el = cardRef.current
-    if (el && !overflow && el.scrollHeight > el.clientHeight + 2) setOverflow(true)
+    if (!el || overflow) return
+    const parts = [el, ...Array.from(el.querySelectorAll<HTMLElement>('[data-fit]'))]
+    if (parts.some(p => p.scrollHeight > p.clientHeight + 2)) setOverflow(true)
   })
 
-  const isProject = !!card && card.id !== 'about' && card.id !== 'hello'
-  // Small hanging container (phones) or content that doesn't fit: sheet just under it
-  const sheet = !!card && (overflow || card.rect.height < (isProject ? 185 : 170) || card.rect.width < (isProject ? 430 : 330))
-  const c = card ? Math.min(1, card.rect.height / (isProject ? 300 : 200), card.rect.width / (isProject ? 720 : 480)) : 1
+  const sheet = !!card && (overflow || card.rect.height < 185 || card.rect.width < 430)
+  const c = card ? Math.min(1, card.rect.height / 300, card.rect.width / 720) : 1
 
   // Keep the sheet inside the screen: if it is too tall, slide it up over the container
   const [sheetH, setSheetH] = useState(0)
@@ -114,19 +119,16 @@ export default function Depot() {
   const cardStyle: React.CSSProperties = !card
     ? {}
     : sheet
-      ? {
-          left: (window.innerWidth - sheetW) / 2,
-          width: sheetW,
-          top: sheetTop,
-          ['--c' as string]: 0.85,
-        }
-      : {
-          left: card.rect.left,
-          top: card.rect.top,
-          width: card.rect.width,
-          height: card.rect.height,
-          ['--c' as string]: c,
-        }
+      ? { left: (window.innerWidth - sheetW) / 2, width: sheetW, top: sheetTop, ['--c' as string]: 0.85 }
+      : { left: card.rect.left, top: card.rect.top, width: card.rect.width, height: card.rect.height, ['--c' as string]: c }
+
+  // Esc closes whatever is open
+  useEffect(() => {
+    if (!card) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') toggle(card.id) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [card?.id])
 
   return (
     <main className="depot" ref={rootRef}>
@@ -139,7 +141,7 @@ export default function Depot() {
       <canvas ref={canvasRef} aria-hidden="true" />
 
       <nav className="depot-nav">
-        <a className="depot-logo rv" href="#" onClick={e => e.preventDefault()}>matte</a>
+        <span className="depot-logo rv">portfolio</span>
         <div className="depot-links rv">
           {text.links.map(l => (
             <button key={l.open} className={openId === l.open ? 'on' : ''} onClick={() => toggle(l.open)}>{l.label}</button>
@@ -161,55 +163,33 @@ export default function Depot() {
       <div className="depot-pill rv" style={{ opacity: openId ? 0 : undefined }}>{text.pill}</div>
       <div className="depot-eyebrow rv">{text.eyebrow}</div>
 
-      {card && content && (
+      {card && (
         <div
           ref={cardRef}
-          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${isProject ? ' cr' : ''}${!sheet && !isProject && card.rect.height < 112 ? ' tight' : ''}`}
+          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${isProject ? ' cr' : ' ab'}`}
           style={cardStyle}
           role="dialog"
-          aria-label={content.eyebrow}
+          aria-label={isProject ? text.eyebrows[card.id as ProjectId] : text.about.eyebrow}
         >
           {isProject ? (
             <Carousel
               key={card.id + lang}
               id={card.id as ProjectId}
-              eyebrow={content.eyebrow}
+              eyebrow={text.eyebrows[card.id as ProjectId]}
               lang={lang}
               closeLabel={text.close}
               onClose={() => toggle(card.id)}
-              onWant={() => toggle('hello')}
+              onWant={() => toggle('about')}
+              setDoors={(p, n) => depot.current?.setDoorImages(card.id, p, n)}
+              bindDoors={fn => { doorHandler.current = fn }}
             />
           ) : (
-            <>
-              <div className="eb">{content.eyebrow}</div>
-              <h2>{content.titleStart}<em>{content.titleAccent}</em></h2>
-              {content.body && <p>{content.body}</p>}
-              {content.chips && <div className="chips">{content.chips.map(ch => <span key={ch}>{ch}</span>)}</div>}
-              <div className="btns">
-                {content.buttons.map(b =>
-                  b.calendly ? (
-                    <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
-                  ) : b.open ? (
-                    <button key={b.label} className={b.kind} onClick={() => toggle(b.open!)}>{b.label}</button>
-                  ) : (
-                    <a
-                      key={b.label}
-                      className={b.kind}
-                      href={b.href}
-                      {...(b.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    >
-                      {b.label}
-                    </a>
-                  ),
-                )}
-                {sheet && <button className="ghost" onClick={() => toggle(card.id)}>{text.close}</button>}
-              </div>
-            </>
+            <About lang={lang} closeLabel={text.close} onClose={() => toggle(card.id)} />
           )}
         </div>
       )}
 
-      {/* Keyboard and screen-reader access to every container and case study */}
+      {/* Keyboard and screen-reader access to every container */}
       <div className="sr-only">
         {CONTAINER_ORDER.map(id => (
           <button key={id} onClick={() => depot.current?.request(id)}>
@@ -218,6 +198,47 @@ export default function Depot() {
         ))}
       </div>
     </main>
+  )
+}
+
+// ---------- About me + contact ----------
+
+function About(props: { lang: 'it' | 'en' | 'es'; closeLabel: string; onClose: () => void }) {
+  const a = depotText[props.lang].about
+  return (
+    <>
+      <div className="cr-head">
+        <span className="eb">{a.eyebrow}</span>
+        <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
+      </div>
+      <div className="ab-body" data-fit>
+        <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
+        <div className="ab-text">
+          <h2>{a.titleStart}<em>{a.titleAccent}</em></h2>
+          <p>{a.body}</p>
+          <div className="chips">{a.chips.map(ch => <span key={ch}>{ch}</span>)}</div>
+        </div>
+      </div>
+      <div className="ab-contact">
+        <p>{a.contactTitle}</p>
+        <div className="btns">
+          {a.buttons.map(b =>
+            b.calendly ? (
+              <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
+            ) : (
+              <a
+                key={b.label}
+                className={b.kind}
+                href={b.href}
+                {...(b.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {b.label}
+              </a>
+            ),
+          )}
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -232,6 +253,8 @@ function Carousel(props: {
   closeLabel: string
   onClose: () => void
   onWant: () => void
+  setDoors: (prev: string | null, next: string | null) => void
+  bindDoors: (fn: ((dir: -1 | 1) => void) | null) => void
 }) {
   const { slides, site } = getProjectSlides(props.lang, props.id)
   const ui = CAROUSEL_UI[props.lang]
@@ -250,12 +273,20 @@ function Carousel(props: {
 
   const go = (to: number) => { setAuto(false); setI(((to % n) + n) % n) }
 
+  // Doors of the container: previous slide on the left, next on the right
+  useEffect(() => {
+    props.setDoors(slides[(i - 1 + n) % n].img, slides[(i + 1) % n].img)
+  }, [i, n])
+  useEffect(() => {
+    props.bindDoors(dir => go(i + dir))
+    return () => props.bindDoors(null)
+  })
+
   // Arrow keys while the container is open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') go(i + 1)
       else if (e.key === 'ArrowLeft') go(i - 1)
-      else if (e.key === 'Escape') props.onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -283,7 +314,7 @@ function Carousel(props: {
       >
         <div className="cr-track" style={{ transform: `translateX(${-i * 100}%)` }}>
           {slides.map((sl, k) => (
-            <figure className="cr-slide" key={sl.img} aria-hidden={k !== i}>
+            <figure className="cr-slide" key={sl.img} aria-hidden={k !== i} data-fit>
               <div className="cr-img"><img src={sl.img} alt={sl.title} draggable={false} /></div>
               <figcaption>
                 <h3>{sl.title}</h3>
