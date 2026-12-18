@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
-import { depotText, CONTAINER_ORDER, LOGOS } from '../depot/content'
+import { depotText, CONTAINER_ORDER } from '../depot/content'
 import { getProjectSlides, CAROUSEL_UI, type ProjectId } from '../depot/slides'
 import { openCalendly } from './CalendlyButton'
 
-const WHATSAPP = 'https://wa.me/34632854055'
+const EMAIL = 'mailto:hello@matteodangelo.eu'
 
 export default function Depot() {
   const { lang, setLang } = useLanguage()
@@ -44,7 +44,6 @@ export default function Depot() {
           canvas: canvasRef.current,
           wordEl: wordRef.current,
           labels: depotText[langRef.current].labels,
-          logos: LOGOS,
           reducedMotion: reduced,
           onCard: (id, rect) => {
             if (id && rect) { setCard({ id, rect }); requestAnimationFrame(() => setShow(true)) }
@@ -84,6 +83,26 @@ export default function Depot() {
     depot.current?.setLabels(depotText[lang].labels)
     depot.current?.relayout()
   }, [lang])
+
+  // Phones: scrolling lifts the containers off the pile
+  const [scrollP, setScrollP] = useState(0)
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const p = max > 0 ? window.scrollY / max : 0
+      setScrollP(p)
+      depot.current?.setScroll(p)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+  }, [])
+  // no page scrolling while a container is open
+  useEffect(() => {
+    document.documentElement.style.overflow = openId ? 'hidden' : ''
+    return () => { document.documentElement.style.overflow = '' }
+  }, [openId])
 
   const isProject = !!card && card.id !== 'about'
 
@@ -131,7 +150,8 @@ export default function Depot() {
   }, [card?.id])
 
   return (
-    <main className="depot" ref={rootRef}>
+    <>
+    <main className="depot" ref={rootRef} style={{ ['--p' as string]: scrollP }}>
       <h1 className="sr-only">{text.tagline.join('')}</h1>
 
       <div className="depot-word rv" aria-hidden="true">
@@ -153,14 +173,23 @@ export default function Depot() {
               <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l}</button>
             ))}
           </div>
-          <a className="depot-talk" href={WHATSAPP} target="_blank" rel="noopener noreferrer">{text.talk}</a>
+          <a className="depot-talk" href={EMAIL}>{text.talk}</a>
         </div>
       </nav>
 
-      <p className="depot-tagline rv" style={{ opacity: openId ? 0 : undefined }}>
-        {text.tagline[0]}<em>{text.tagline[1]}</em>{text.tagline[2]}
-      </p>
-      <div className="depot-pill rv" style={{ opacity: openId ? 0 : undefined }}>{text.pill}</div>
+      <div className="depot-intro" style={{ opacity: openId ? 0 : undefined }}>
+        <p className="depot-tagline rv">
+          {text.tagline[0]}<em>{text.tagline[1]}</em>{text.tagline[2]}
+        </p>
+        <ul className="depot-points rv" aria-hidden={scrollP > 0.3}>
+          {text.mobile.points.map(pt => <li key={pt}>{pt}</li>)}
+        </ul>
+      </div>
+      <div className="depot-pill rv" style={{ opacity: openId ? 0 : undefined }}>
+        <span className="pill-desk">{text.pill}</span>
+        <span className="pill-mob">{text.mobile.scroll}</span>
+      </div>
+      <div className="depot-tap" style={{ opacity: openId ? 0 : undefined }}>{text.mobile.tap}</div>
       <div className="depot-eyebrow rv">{text.eyebrow}</div>
 
       {card && (
@@ -193,11 +222,13 @@ export default function Depot() {
       <div className="sr-only">
         {CONTAINER_ORDER.map(id => (
           <button key={id} onClick={() => depot.current?.request(id)}>
-            {text.openPrefix} {text.labels[id].join(' ')}
+            {text.openPrefix} {text.labels[id].title.join(' ')}
           </button>
         ))}
       </div>
     </main>
+    <div className="depot-scroll" aria-hidden="true" />
+    </>
   )
 }
 

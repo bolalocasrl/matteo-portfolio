@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/translations'
-import type { ContainerId, LabelLogo } from './scene'
+import type { ContainerId, LabelText } from './scene'
 
 export interface CardButton {
   label: string
@@ -29,27 +29,16 @@ export interface DepotText {
   links: { label: string; open: ContainerId }[]
   openPrefix: string
   close: string
-  labels: Record<ContainerId, string[]>
+  labels: Record<ContainerId, LabelText>
+  mobile: { points: string[]; scroll: string; tap: string }
   eyebrows: Record<Exclude<ContainerId, 'about'>, string>
   about: AboutCard
 }
 
-const WHATSAPP = 'https://wa.me/34632854055'
 const EMAIL = 'mailto:hello@matteodangelo.eu'
 
 // Order of the containers in the keyboard menu
 export const CONTAINER_ORDER: ContainerId[] = ['about', 'klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
-
-// Client logos on the containers
-export const LOGOS: Partial<Record<ContainerId, LabelLogo>> = {
-  klienta: { src: '/logos/klienta.png' },
-  sciaram33: { src: '/logos/sciaram33.png', bg: '#5A1F1F' },
-  wth: { src: '/logos/wth.png', bg: '#3B2717' },
-  semmi: { src: '/logos/semmi.png', bg: '#FFFFFF', wide: true },
-  nicole: { text: 'NB', bg: '#FFFFFF', fg: '#2E6B5E' },
-  ponte: { src: '/logos/ponte.png', bg: '#000000', wide: true },
-  about: { src: '/matte.webp' },
-}
 
 export const depotText: Record<Language, DepotText> = {
   it: {
@@ -65,13 +54,18 @@ export const depotText: Record<Language, DepotText> = {
     openPrefix: 'Apri',
     close: 'Chiudi',
     labels: {
-      klienta: ['APP', 'PRENOTAZIONI'],
-      sciaram33: ['PILATES', '& YOGA'],
-      wth: ['CASA', "SULL'ALBERO"],
-      semmi: ['MACELLERIA'],
-      nicole: ['NUTRIZIONISTA'],
-      ponte: ['PIZZERIA'],
-      about: ['CHI SONO', '& CONTATTI'],
+      klienta: { title: ['APP', 'PRENOTAZIONI'], sub: 'Klienta' },
+      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33 · Sicilia' },
+      wth: { title: ['CASA', "SULL'ALBERO"], sub: 'Wooden Tree House · Bologna' },
+      semmi: { title: ['MACELLERIA'], sub: 'Da Semmi · Bologna' },
+      nicole: { title: ['NUTRIZIONISTA'], sub: 'Nicole Belentani · Bologna' },
+      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte · Barcellona' },
+      about: { title: ['CHI SONO', '& CONTATTI'], sub: "Matteo D'Angelo" },
+    },
+    mobile: {
+      points: ['Siti, landing page e web app per attività locali', 'Ti seguo io, dall’idea al lancio e anche dopo', 'Rispondo entro 24 ore'],
+      scroll: 'Scorri: i progetti salgono ↓',
+      tap: 'Tocca un container per aprirlo',
     },
     eyebrows: {
       klienta: 'App prenotazioni · Klienta',
@@ -88,9 +82,8 @@ export const depotText: Record<Language, DepotText> = {
       chips: ['Siti', 'Landing page', 'Web app', 'CMS', 'Newsletter'],
       contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
       buttons: [
-        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Prenota una call', kind: 'ghost', calendly: true },
-        { label: 'Email', href: EMAIL, kind: 'ghost' },
       ],
     },
   },
@@ -107,13 +100,18 @@ export const depotText: Record<Language, DepotText> = {
     openPrefix: 'Open',
     close: 'Close',
     labels: {
-      klienta: ['BOOKING', 'APP'],
-      sciaram33: ['PILATES', '& YOGA'],
-      wth: ['TREE', 'HOUSE'],
-      semmi: ['BUTCHER'],
-      nicole: ['NUTRITIONIST'],
-      ponte: ['PIZZERIA'],
-      about: ['ABOUT', '& CONTACT'],
+      klienta: { title: ['BOOKING', 'APP'], sub: 'Klienta' },
+      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33 · Sicilia' },
+      wth: { title: ['TREE', 'HOUSE'], sub: 'Wooden Tree House · Bologna' },
+      semmi: { title: ['BUTCHER'], sub: 'Da Semmi · Bologna' },
+      nicole: { title: ['NUTRITIONIST'], sub: 'Nicole Belentani · Bologna' },
+      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte · Barcellona' },
+      about: { title: ['ABOUT', '& CONTACT'], sub: "Matteo D'Angelo" },
+    },
+    mobile: {
+      points: ['Websites, landing pages and web apps for local businesses', 'I follow you myself, from idea to launch and beyond', 'I reply within 24 hours'],
+      scroll: 'Scroll: the projects rise ↓',
+      tap: 'Tap a container to open it',
     },
     eyebrows: {
       klienta: 'Booking app · Klienta',
@@ -130,9 +128,8 @@ export const depotText: Record<Language, DepotText> = {
       chips: ['Websites', 'Landing pages', 'Web apps', 'CMS', 'Newsletters'],
       contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
       buttons: [
-        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Book a call', kind: 'ghost', calendly: true },
-        { label: 'Email', href: EMAIL, kind: 'ghost' },
       ],
     },
   },
@@ -149,13 +146,18 @@ export const depotText: Record<Language, DepotText> = {
     openPrefix: 'Abrir',
     close: 'Cerrar',
     labels: {
-      klienta: ['APP DE', 'RESERVAS'],
-      sciaram33: ['PILATES', 'Y YOGA'],
-      wth: ['CASA DEL', 'ÁRBOL'],
-      semmi: ['CARNICERÍA'],
-      nicole: ['NUTRICIONISTA'],
-      ponte: ['PIZZERÍA'],
-      about: ['SOBRE MÍ', '& CONTACTO'],
+      klienta: { title: ['APP DE', 'RESERVAS'], sub: 'Klienta' },
+      sciaram33: { title: ['PILATES', 'Y YOGA'], sub: 'Sciaram33 · Sicilia' },
+      wth: { title: ['CASA DEL', 'ÁRBOL'], sub: 'Wooden Tree House · Bologna' },
+      semmi: { title: ['CARNICERÍA'], sub: 'Da Semmi · Bologna' },
+      nicole: { title: ['NUTRICIONISTA'], sub: 'Nicole Belentani · Bologna' },
+      ponte: { title: ['PIZZERÍA'], sub: 'Il Ponte · Barcellona' },
+      about: { title: ['SOBRE MÍ', '& CONTACTO'], sub: "Matteo D'Angelo" },
+    },
+    mobile: {
+      points: ['Webs, landing pages y web apps para negocios locales', 'Te acompaño yo, de la idea al lanzamiento y después', 'Respondo en 24 horas'],
+      scroll: 'Desliza: los proyectos suben ↓',
+      tap: 'Toca un contenedor para abrirlo',
     },
     eyebrows: {
       klienta: 'App de reservas · Klienta',
@@ -172,9 +174,8 @@ export const depotText: Record<Language, DepotText> = {
       chips: ['Webs', 'Landing pages', 'Web apps', 'CMS', 'Newsletter'],
       contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
       buttons: [
-        { label: 'WhatsApp', href: WHATSAPP, kind: 'primary', external: true },
+        { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Reservar llamada', kind: 'ghost', calendly: true },
-        { label: 'Email', href: EMAIL, kind: 'ghost' },
       ],
     },
   },

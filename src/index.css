@@ -95,10 +95,14 @@ html, body, #root {
   text-transform: uppercase; letter-spacing: .22em;
   transition: opacity .25s ease; pointer-events: none;
 }
-.depot-tagline {
+.depot-intro {
   position: absolute; z-index: 4;
   left: calc(35px * var(--n, 1));
   top: calc(var(--rail, 73px) + 22px * var(--n, 1));
+  transition: opacity .3s ease; pointer-events: none;
+}
+.depot-tagline {
+  margin: 0;
   max-width: min(calc(520px * var(--n, 1)), 62vw);
   font-weight: 800; letter-spacing: -0.035em; line-height: 1.04;
   font-size: max(22px, calc(42px * var(--n, 1)));
@@ -119,7 +123,8 @@ html, body, #root {
 }
 @media (orientation: portrait) {
   .depot-pill { right: auto; left: calc(35px * var(--n, 1)); top: auto; bottom: calc(14px * var(--n, 1) + 26px); }
-  .depot-tagline { top: calc(var(--hook, 150px) + 18px); max-width: calc(100vw - 70px * var(--n, 1)); }
+  .depot-intro { top: calc(var(--hook, 150px) + 18px); right: calc(35px * var(--n, 1)); }
+  .depot-tagline { max-width: none; }
   .depot-eyebrow { letter-spacing: .12em; white-space: nowrap; }
 }
 
@@ -251,3 +256,38 @@ html.ready .rv { opacity: 1; }
 .ab-contact { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.14); padding-top: calc(10px * var(--c, 1)); }
 .ab-contact p { flex: 1 1 220px; margin: 0; font-weight: 700; font-size: max(12px, calc(13.5px * var(--c, 1))); color: #fff; max-width: none; }
 .depot-card.ab.sheet .ab-body { align-items: start; }
+
+/* ---------- Phones: scroll lifts the containers ---------- */
+.depot-scroll { display: none; }
+.depot-points, .depot-tap, .pill-mob { display: none; }
+@media (orientation: portrait) {
+  .depot-scroll { display: block; height: 230vh; }
+  .pill-desk { display: none; }
+  .pill-mob { display: inline; }
+  html.ready .depot .depot-pill { opacity: calc(1 - var(--p, 0) * 5); }
+  html.ready .depot .depot-tagline { opacity: calc(1 - var(--p, 0) * 3.2); }
+  .depot-points {
+    display: flex; flex-direction: column; gap: 12px;
+    margin: 26px 0 0; padding: 0; list-style: none; pointer-events: none;
+  }
+  html.ready .depot .depot-points { opacity: calc(1 - var(--p, 0) * 4); }
+  .depot-points li {
+    position: relative; padding-left: 26px;
+    font-weight: 700; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.88);
+  }
+  .depot-points li::before {
+    content: ''; position: absolute; left: 0; top: .32em; width: 14px; height: 14px; border-radius: 999px;
+    background: linear-gradient(123deg, #E15BFF 0%, #B07CFF 50%, #FF9D5C 100%);
+    box-shadow: 0 0 0 3px rgba(176,124,255,.18);
+  }
+  .depot-tap {
+    display: block; position: absolute; z-index: 4; left: 50%; transform: translateX(-50%);
+    top: calc(var(--hook, 150px) + 10px);
+    padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+    font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+    background: rgba(12,12,12,.6); pointer-events: none;
+    opacity: calc((var(--p, 0) - 0.55) * 4);
+    transition: opacity .2s ease;
+  }
+  .depot canvas { touch-action: pan-y; }
+}

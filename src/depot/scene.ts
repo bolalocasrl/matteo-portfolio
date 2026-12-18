@@ -68,20 +68,20 @@ export interface Rect { left: number; top: number; width: number; height: number
 export interface DepotOptions {
   canvas: HTMLCanvasElement
   wordEl: HTMLElement
-  labels: Record<ContainerId, string[]>
+  labels: Record<ContainerId, LabelText>
   reducedMotion: boolean
   onCard: (id: ContainerId | null, rect: Rect | null) => void
   onOpen: (id: ContainerId | null, fullyOpen: boolean) => void
   onDoor?: (dir: -1 | 1) => void
-  logos?: Partial<Record<ContainerId, LabelLogo>>
 }
 
-// Small client logo drawn next to the label
-export interface LabelLogo { src?: string; text?: string; bg?: string; fg?: string; wide?: boolean }
+// What is painted on the doors: big category + small client name
+export interface LabelText { title: string[]; sub: string }
 
 export interface Depot {
   request: (id: ContainerId) => void
-  setLabels: (labels: Record<ContainerId, string[]>) => void
+  setLabels: (labels: Record<ContainerId, LabelText>) => void
+  setScroll: (p: number) => void
   setDoorImages: (id: ContainerId, prev: string | null, next: string | null) => void
   relayout: () => void
   destroy: () => void
@@ -99,6 +99,17 @@ interface Box {
   homePos: THREE.Vector3
   homeQuat: THREE.Quaternion
   doorOpen: number
+  // phones: floating ("bubbles") state
+  anim: boolean
+  floatPos: THREE.Vector3
+  floatQuat: THREE.Quaternion
+  floatS: number
+  drag: THREE.Vector3
+  dragV: THREE.Vector3
+  drop: number
+  dropTarget: number
+  phase: number
+  order: number
 }
 
 export function createDepot(opts: DepotOptions): Depot {
@@ -203,63 +214,48 @@ export function createDepot(opts: DepotOptions): Depot {
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath()
   }
 
-  function labelTexture(lines: string[], ink: string, w: number, h: number, code: string, logo?: LabelLogo) {
+  function labelTexture(label: LabelText, ink: string, w: number, h: number, code: string) {
     const cw = 1024
     const ch = Math.round((1024 * h) / w)
     const c = document.createElement('canvas')
     c.width = cw; c.height = ch
     const g = c.getContext('2d')!
-
-    // container markings (owner code, size/type), like real boxes
     g.fillStyle = ink
-    g.globalAlpha = 0.55
-    g.font = `800 ${Math.round(ch * 0.07)}px "Manrope", sans-serif`
-    g.textAlign = 'right'
-    g.fillText(code, cw * 0.955, ch * 0.15)
-    g.font = `700 ${Math.round(ch * 0.055)}px "Manrope", sans-serif`
-    g.fillText('22G1 · MAX GROSS 30.480 KG', cw * 0.955, ch * 0.92)
+    g.textAlign = 'center'
+
+    // owner code, small, like the markings on real boxes
+    g.globalAlpha = 0.5
+    g.font = `800 ${Math.round(ch * 0.062)}px "Manrope", sans-serif`
+    g.fillText(code, cw / 2, ch * 0.14)
     g.globalAlpha = 1
-    g.textAlign = 'left'
 
-    // logo badge on the left
-    let x0 = cw * 0.075
-    if (logo) {
-      const bh = ch * 0.4
-      const bw = logo.wide ? bh * 2.1 : bh
-      const bx = x0, by = (ch - bh) / 2
-      const im = logo.src ? loadImg(logo.src, () => redrawLabels()) : null
-      if (logo.bg) { g.fillStyle = logo.bg; rrect(g, bx, by, bw, bh, bh * 0.22); g.fill() }
-      if (im) {
-        const pad = logo.bg ? bh * 0.12 : 0
-        const r = Math.min((bw - 2 * pad) / im.naturalWidth, (bh - 2 * pad) / im.naturalHeight)
-        const iw = im.naturalWidth * r, ih = im.naturalHeight * r
-        g.save(); rrect(g, bx, by, bw, bh, bh * 0.22); g.clip()
-        g.drawImage(im, bx + (bw - iw) / 2, by + (bh - ih) / 2, iw, ih)
-        g.restore()
-      } else if (logo.text) {
-        g.fillStyle = logo.fg || '#000'
-        g.font = `italic 700 ${Math.round(bh * 0.46)}px Georgia, serif`
-        g.textAlign = 'center'; g.textBaseline = 'middle'
-        g.fillText(logo.text, bx + bw / 2, by + bh / 2 + bh * 0.02)
-        g.textAlign = 'left'
-      }
-      x0 = bx + bw + cw * 0.04
-    }
-
-    const maxW = cw * 0.92 - x0
-    let fs = ch * (lines.length > 1 ? 0.27 : 0.3)
+    // title: big, wide, centred between the lock rods
+    const lines = label.title
+    const maxW = cw * 0.74
+    let fs = ch * (lines.length > 1 ? 0.25 : 0.3)
     const font = (s: number) => `900 ${s}px "Archivo X", "Archivo", sans-serif`
     g.font = font(fs)
     const widest = Math.max(...lines.map(l => g.measureText(l).width))
     if (widest > maxW) fs *= maxW / widest
     g.font = font(fs)
-    g.fillStyle = ink
-    g.textBaseline = 'alphabetic'
-    const lineH = fs * 0.9
+    const lineH = fs * 0.92
     const capH = fs * 0.72
-    const total = capH + lineH * (lines.length - 1)
-    const y0 = (ch - total) / 2 + capH
-    lines.forEach((l, i) => g.fillText(l, x0, y0 + i * lineH))
+    const subFs = Math.round(ch * 0.068)
+    const gap = ch * 0.07
+    const total = capH + lineH * (lines.length - 1) + gap + subFs
+    const y0 = (ch - total) / 2 + capH + ch * 0.03
+    g.textBaseline = 'alphabetic'
+    lines.forEach((l, i) => g.fillText(l, cw / 2, y0 + i * lineH))
+
+    // thin rule + client name
+    const yRule = y0 + lineH * (lines.length - 1) + gap * 0.55
+    g.globalAlpha = 0.55
+    g.fillRect(cw / 2 - cw * 0.05, yRule, cw * 0.1, Math.max(2, ch * 0.008))
+    g.globalAlpha = 0.85
+    g.font = `800 ${subFs}px "Manrope", sans-serif`
+    ;(g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${subFs * 0.18}px`
+    g.fillText(label.sub.toUpperCase(), cw / 2, yRule + gap * 0.45 + subFs)
+    g.globalAlpha = 1
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 4
@@ -311,7 +307,7 @@ export function createDepot(opts: DepotOptions): Depot {
       panel.position.x = -side * (dW / 2)
       pivot.add(panel)
       // lock rods with cam keepers and handles, on the outside like a real box
-      for (const f of [0.3, 0.7]) {
+      for (const f of [0.07, 0.17]) {
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, dH * 0.96, 8), rodMat)
         rod.position.set(-side * dW * f, 0, T / 2 + 1.5)
         rod.castShadow = true
@@ -322,7 +318,7 @@ export function createDepot(opts: DepotOptions): Depot {
           pivot.add(keeper)
         }
         const handle = new THREE.Mesh(new THREE.BoxGeometry(1.6, dH * 0.16, 2), rodMat)
-        handle.position.set(-side * dW * f + side * 3.2, -dH * 0.12, T / 2 + 3)
+        handle.position.set(-side * dW * f - side * 3.2, -dH * 0.12, T / 2 + 3)
         pivot.add(handle)
       }
       // hinges
@@ -346,10 +342,7 @@ export function createDepot(opts: DepotOptions): Depot {
     }
     const doorL = makeDoor(-1)
     const doorR = makeDoor(1)
-    // data plate on the right door
-    const plateMesh = new THREE.Mesh(new THREE.BoxGeometry(dW * 0.2, dH * 0.13, 1), plain('#cfd2d4', 0.35, 0.2))
-    plateMesh.position.set(-dW * 0.86, -dH * 0.3, T / 2 + 0.6)
-    doorR.add(plateMesh)
+
 
     // label
     const label = new THREE.Mesh(
@@ -370,6 +363,12 @@ export function createDepot(opts: DepotOptions): Depot {
       homePos: group.position.clone(),
       homeQuat: group.quaternion.clone(),
       doorOpen: 0,
+      anim: false,
+      floatPos: new THREE.Vector3(), floatQuat: new THREE.Quaternion(), floatS: 1,
+      drag: new THREE.Vector3(), dragV: new THREE.Vector3(),
+      drop: 0, dropTarget: 0,
+      phase: Math.random() * Math.PI * 2,
+      order: 0,
     }
   })
   const byId = (id: ContainerId) => boxes.find(b => b.spec.id === id)!
@@ -378,18 +377,10 @@ export function createDepot(opts: DepotOptions): Depot {
     klienta: 'MDAU 260417 3', sciaram33: 'MDAU 330915 1', wth: 'MDAU 120712 8',
     semmi: 'MDAU 501974 2', nicole: 'MDAU 200118 6', ponte: 'MDAU 080402 5', about: 'MDAU 000001 0',
   }
-  let lastLabels = opts.labels
-  let redrawQueued = false
-  function redrawLabels() {
-    if (redrawQueued) return
-    redrawQueued = true
-    requestAnimationFrame(() => { redrawQueued = false; setLabels(lastLabels) })
-  }
-  function setLabels(labels: Record<ContainerId, string[]>) {
-    lastLabels = labels
+  function setLabels(labels: Record<ContainerId, LabelText>) {
     for (const b of boxes) {
       const old = b.label.material.map
-      b.label.material.map = labelTexture(labels[b.spec.id], b.spec.ink, b.L - 2 * F, b.H - 2 * F, CODES[b.spec.id], opts.logos?.[b.spec.id])
+      b.label.material.map = labelTexture(labels[b.spec.id], b.spec.ink, b.L - 2 * F, b.H - 2 * F, CODES[b.spec.id])
       b.label.material.needsUpdate = true
       old?.dispose()
     }
@@ -580,11 +571,100 @@ export function createDepot(opts: DepotOptions): Depot {
     bolts.instanceMatrix.needsUpdate = true
     setCrane()
 
+    layoutFloat()
     if (open && openState === 'hanging') {
       placeHanging(open)
       emitCard(open)
     }
   }
+
+  // ---------- Phones: containers float up like bubbles as you scroll ----------
+
+  // rows of the floating grid (screen space)
+  const FLOAT_ROWS: ContainerId[][] = [['klienta'], ['sciaram33', 'wth'], ['semmi', 'nicole'], ['ponte', 'about']]
+  const FLOAT_TILT: Record<ContainerId, [number, number, number]> = {
+    klienta: [0.1, -0.18, 0.03], sciaram33: [0.12, 0.32, -0.06], wth: [0.12, -0.32, 0.05],
+    semmi: [0.12, 0.3, 0.05], nicole: [0.12, -0.3, -0.05], ponte: [0.12, 0.28, -0.04], about: [0.12, -0.28, 0.06],
+  }
+  let scrollP = 0
+  const floating = () => !landscape
+
+  function layoutFloat() {
+    if (landscape) return
+    const widthOf = (b: Box) => vw * (b.spec.size === 'hero' ? 0.8 : 0.44)
+    const heightOf = (b: Box) => (widthOf(b) * b.H) / b.L
+    const rowsH = FLOAT_ROWS.map(r => Math.max(...r.map(id => heightOf(byId(id)))))
+    const top = vh * 0.19
+    const bottom = vh * 0.86
+    const gap = Math.max(14, (bottom - top - rowsH.reduce((a, c) => a + c, 0)) / (FLOAT_ROWS.length + 1))
+    let y = top + gap
+    let order = 0
+    FLOAT_ROWS.forEach((row, ri) => {
+      row.forEach((id, ci) => {
+        const b = byId(id)
+        const cx = row.length === 1 ? vw / 2 : vw * (ci === 0 ? 0.27 : 0.73)
+        const cy = y + rowsH[ri] / 2 + (row.length > 1 ? (ci === 0 ? -6 : 6) : 0)
+        const w = toWorld(cx, cy)
+        b.floatPos.set(w.x, w.y, 60)
+        b.floatS = widthOf(b) / (b.L * k)
+        const t = FLOAT_TILT[id]
+        b.floatQuat.setFromEuler(new THREE.Euler(t[0], t[1], t[2]))
+        b.order = order++
+      })
+      y += rowsH[ri] + gap
+    })
+  }
+
+  // rest pose of a box right now (pile on desktop, pile → bubbles on phones)
+  const tmpQ = new THREE.Quaternion()
+  function restPose(b: Box, time = performance.now() / 1000) {
+    const pos = b.homePos.clone()
+    const quat = b.homeQuat.clone()
+    let s = 1
+    // dropped because the box under it was lifted
+    const dep = Object.values(DEPENDENTS).flat().find(d => d && d.id === b.spec.id)
+    if (dep && b.drop > 0) {
+      pos.y -= dep.dy * b.drop
+      tmpQ.setFromEuler(new THREE.Euler(b.spec.rot[0] + (dep.rx ?? 0) * b.drop, b.spec.rot[1], b.spec.rot[2] + (dep.rz ?? 0) * b.drop))
+      quat.copy(tmpQ)
+    }
+    if (floating()) {
+      const raw = Math.min(1, Math.max(0, scrollP * 1.5 - b.order * 0.07))
+      const e = ease.outCubic(raw)
+      if (e > 0) {
+        pos.lerp(b.floatPos, e)
+        quat.slerp(b.floatQuat, e)
+        s = 1 + (b.floatS - 1) * e
+        // gentle bobbing, like bubbles
+        pos.y += Math.sin(time * 1.3 + b.phase) * 7 * e
+        pos.x += Math.cos(time * 0.9 + b.phase) * 4 * e
+        tmpQ.setFromEuler(new THREE.Euler(0, 0, Math.sin(time * 1.1 + b.phase) * 0.04 * e))
+        quat.multiply(tmpQ)
+      }
+      pos.add(b.drag)
+    }
+    return { pos, quat, s }
+  }
+
+  function updateFloat(dt: number, time: number) {
+    if (!floating()) return
+    for (const b of boxes) {
+      // dependents drop/rise smoothly
+      b.drop += (b.dropTarget - b.drop) * Math.min(1, dt * 9)
+      // dragged boxes spring back to their place
+      if (dragging?.b !== b) {
+        b.dragV.addScaledVector(b.drag, -28 * dt).multiplyScalar(Math.max(0, 1 - 5 * dt))
+        b.drag.addScaledVector(b.dragV, dt)
+      }
+      if (b.anim) continue
+      const r = restPose(b, time)
+      b.group.position.copy(r.pos)
+      b.group.quaternion.copy(r.quat)
+      b.group.scale.setScalar(r.s)
+    }
+  }
+
+  function setScroll(p: number) { scrollP = Math.min(1, Math.max(0, p)) }
 
   // ---------- Hang target ----------
 
@@ -681,6 +761,7 @@ export function createDepot(opts: DepotOptions): Depot {
 
   // dependents: drop when the support goes up, ride back when it comes down
   function dropDependents(id: ContainerId) {
+    if (floating()) { for (const d of DEPENDENTS[id] ?? []) byId(d.id).dropTarget = 1; return }
     for (const d of DEPENDENTS[id] ?? []) {
       const b = byId(d.id)
       const fromPos = b.group.position.clone()
@@ -697,6 +778,7 @@ export function createDepot(opts: DepotOptions): Depot {
     }
   }
   function raiseDependents(id: ContainerId) {
+    if (floating()) { for (const d of DEPENDENTS[id] ?? []) byId(d.id).dropTarget = 0; return }
     for (const d of DEPENDENTS[id] ?? []) {
       const b = byId(d.id)
       const fromPos = b.group.position.clone()
@@ -716,6 +798,8 @@ export function createDepot(opts: DepotOptions): Depot {
   let pending: ContainerId | null = null
 
   async function pickUp(b: Box) {
+    b.anim = true
+    b.drag.set(0, 0, 0); b.dragV.set(0, 0, 0)
     open = b
     openState = 'moving'
     opts.onOpen(b.spec.id, false)
@@ -763,16 +847,22 @@ export function createDepot(opts: DepotOptions): Depot {
     const fromS = b.group.scale.x
     wait(0.24).then(() => raiseDependents(b.spec.id))
     await tween(0.42, ease.inOutQuad, v => {
-      b.group.position.lerpVectors(fromPos, b.homePos, v)
-      b.group.quaternion.slerpQuaternions(fromQuat, b.homeQuat, v)
-      b.group.scale.setScalar(fromS + (1 - fromS) * v)
+      const r = restPose(b)
+      b.group.position.lerpVectors(fromPos, r.pos, v)
+      b.group.quaternion.slerpQuaternions(fromQuat, r.quat, v)
+      b.group.scale.setScalar(fromS + (r.s - fromS) * v)
       followAttach(b)
     })
     await tween(0.2, ease.linear, v => {
-      b.group.position.y = b.homePos.y + Math.sin(Math.PI * v) * (1 - v) * 5
+      const r = restPose(b)
+      b.group.position.copy(r.pos)
+      b.group.position.y += Math.sin(Math.PI * v) * (1 - v) * 5
+      b.group.quaternion.copy(r.quat)
+      b.group.scale.setScalar(r.s)
       followAttach(b)
     })
-    b.group.position.copy(b.homePos)
+    b.anim = false
+    if (!floating()) b.group.position.copy(b.homePos)
     setShadows(b, true)
     open = null
     openState = 'none'
@@ -816,11 +906,46 @@ export function createDepot(opts: DepotOptions): Depot {
     }
     return null
   }
-  const onMove = (e: PointerEvent) => { canvas.style.cursor = hit(e) ? 'pointer' : 'default' }
+  let dragging: { b: Box; x: number; y: number; t: number } | null = null
+  const onMove = (e: PointerEvent) => {
+    if (dragging) {
+      const now = performance.now()
+      const dx = (e.clientX - dragging.x) / k
+      const dy = -(e.clientY - dragging.y) / k
+      dragging.b.drag.x += dx; dragging.b.drag.y += dy
+      const dtt = Math.max(0.008, (now - dragging.t) / 1000)
+      dragging.b.dragV.set(dx / dtt, dy / dtt, 0)
+      dragging.x = e.clientX; dragging.y = e.clientY; dragging.t = now
+      return
+    }
+    canvas.style.cursor = hit(e) ? 'pointer' : 'default'
+  }
   let downAt: { x: number; y: number } | null = null
-  const onDown = (e: PointerEvent) => { downAt = { x: e.clientX, y: e.clientY } }
+  const onDown = (e: PointerEvent) => {
+    downAt = { x: e.clientX, y: e.clientY }
+    if (floating()) {
+      const h = hit(e)
+      if (h && open?.spec.id !== h.id) {
+        const b = byId(h.id)
+        if (!b.anim) {
+          dragging = { b, x: e.clientX, y: e.clientY, t: performance.now() }
+          canvas.setPointerCapture?.(e.pointerId)
+        }
+      }
+    }
+  }
+  // on phones a touch that starts on a container moves it instead of scrolling the page
+  const onTouchStart = (e: TouchEvent) => {
+    if (!floating() || e.touches.length !== 1) return
+    const t = e.touches[0]
+    const h = hit({ clientX: t.clientX, clientY: t.clientY } as PointerEvent)
+    if (h) e.preventDefault()
+  }
   const onUp = (e: PointerEvent) => {
+    const wasDragging = dragging
+    dragging = null
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return
+    if (wasDragging) { wasDragging.b.dragV.set(0, 0, 0) }
     const h = hit(e)
     if (!h) return
     const side = h.door ? (h.door < 0 ? byId(h.id).doorImgL : byId(h.id).doorImgR) : null
@@ -830,6 +955,8 @@ export function createDepot(opts: DepotOptions): Depot {
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
+  canvas.addEventListener('pointercancel', () => { dragging = null })
+  canvas.addEventListener('touchstart', onTouchStart, { passive: false })
 
   // ---------- Loop ----------
 
@@ -844,6 +971,7 @@ export function createDepot(opts: DepotOptions): Depot {
       tw.update?.(tw.ease(tw.t / tw.dur))
       if (tw.t >= tw.dur) { tweens.splice(i, 1); tw.done() }
     }
+    updateFloat(dt, now / 1000)
     beaconMat.color.set(openState === 'moving' && Math.floor(now / 260) % 2 === 0 ? '#FFD27A' : '#FF8A1F')
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)
@@ -858,6 +986,7 @@ export function createDepot(opts: DepotOptions): Depot {
   return {
     request,
     setLabels,
+    setScroll,
     setDoorImages,
     relayout: layout,
     destroy() {
@@ -866,6 +995,7 @@ export function createDepot(opts: DepotOptions): Depot {
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
+      canvas.removeEventListener('touchstart', onTouchStart)
       renderer.dispose()
     },
   }
