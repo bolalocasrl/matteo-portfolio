@@ -34,6 +34,7 @@ export default function HeroSection() {
   }
 
   const navLinks = [
+    { label: t.nav.work, href: '#work' },
     { label: t.nav.about, href: '#about' },
     { label: t.nav.services, href: '#services' },
     { label: t.nav.howIWork, href: '#come-lavoro' },
@@ -118,7 +119,7 @@ export default function HeroSection() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ backgroundColor: '#0C0C0C', overflowX: 'clip' }}
-      className="h-screen flex flex-col relative"
+      className="min-h-screen flex flex-col relative"
     >
       {/* Navbar */}
       <FadeIn delay={0} y={-20}>
@@ -265,53 +266,80 @@ export default function HeroSection() {
         )}
       </AnimatePresence>
 
-      {/* Hero Heading */}
-      <div className="mt-6 sm:mt-4 md:-mt-5">
-        <FadeIn delay={0.15} y={40}>
-          <h1
-            className="hero-heading font-black uppercase tracking-tight leading-none w-full text-[13vw] sm:text-[14vw] md:text-[15vw] lg:text-[16vw] px-4"
-          >
-            Hi, I&apos;m Matte
-          </h1>
-        </FadeIn>
-      </div>
+      {/* Hero content */}
+      <div className="relative z-10 flex-1 flex items-center px-6 md:px-10 pt-10 pb-12 md:pt-16 md:pb-14">
+        <div className="w-full max-w-7xl mx-auto grid md:grid-cols-[1.35fr_1fr] gap-10 md:gap-6 items-center">
+          <div className="flex flex-col gap-7 md:gap-8">
+            <FadeIn delay={0.1} y={20}>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span className="uppercase font-medium" style={{ color: '#D7E2EA', letterSpacing: '0.18em', fontSize: 'clamp(0.72rem, 1vw, 0.85rem)' }}>
+                  {t.hero.eyebrow}
+                </span>
+                <span className="inline-flex items-center gap-2" style={{ color: '#D7E2EA', fontSize: 'clamp(0.72rem, 1vw, 0.85rem)', border: '1px solid rgba(215,226,234,0.25)', borderRadius: '9999px', padding: '0.3rem 0.85rem' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: 9999, background: '#3DDC84', boxShadow: '0 0 0 4px rgba(61,220,132,0.15)', display: 'inline-block' }} />
+                  {t.hero.available}
+                </span>
+              </div>
+            </FadeIn>
 
-      {/* Portrait */}
-      <div
-        className="absolute z-10 left-1/2 -translate-x-1/2
-          top-[45%] -translate-y-1/2
-          w-[clamp(200px,55vw,300px)]
-          sm:top-auto sm:translate-y-0 sm:bottom-0
-          sm:w-[clamp(260px,40vw,520px)]"
-      >
-        <motion.div
-          animate={{ x: mousePos.x, y: mousePos.y }}
-          transition={{ type: 'spring', stiffness: 120, damping: 18, mass: 0.6 }}
-          style={{ width: '100%' }}
-        >
-          <img
-            src="https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png"
-            alt="Matteo D'Angelo"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            loading="lazy"
-          />
-        </motion.div>
-      </div>
+            <FadeIn delay={0.2} y={30}>
+              <h1 className="font-black uppercase leading-[0.95] tracking-tight" style={{ color: '#D7E2EA', fontSize: 'clamp(2.4rem, 4.6vw, 5rem)' }}>
+                {t.hero.titleStart}{' '}
+                <span style={{ background: 'linear-gradient(110deg, #B600A8 10%, #7621B0 55%, #BE4C00 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {t.hero.titleHighlight}
+                </span>{' '}
+                {t.hero.titleEnd}
+              </h1>
+            </FadeIn>
 
-      {/* Bottom bar */}
-      <div className="flex justify-between items-end pb-7 sm:pb-8 md:pb-10 px-6 md:px-10 mt-auto">
-        <FadeIn delay={0.35} y={20}>
-          <p
-            style={{ color: '#D7E2EA', fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
-            className="font-light uppercase tracking-wide leading-snug max-w-[160px] sm:max-w-[220px] md:max-w-[260px]"
-          >
-            {t.hero.subtitle}
-          </p>
-        </FadeIn>
+            <FadeIn delay={0.3} y={20}>
+              <p className="font-light leading-relaxed" style={{ color: '#D7E2EA', opacity: 0.75, fontSize: 'clamp(1rem, 1.45vw, 1.25rem)', maxWidth: '620px' }}>
+                {t.hero.lead}
+              </p>
+            </FadeIn>
 
-        <FadeIn delay={0.5} y={20}>
-          <ContactButton label={t.hero.cta} />
-        </FadeIn>
+            <FadeIn delay={0.4} y={20}>
+              <div className="flex flex-wrap items-center gap-4">
+                <ContactButton label={t.hero.cta} />
+                <a
+                  href="#work"
+                  className="uppercase font-medium transition-colors duration-200"
+                  style={{ color: '#D7E2EA', border: '2px solid #D7E2EA', borderRadius: '9999px', padding: '0.8rem 1.8rem', letterSpacing: '0.15em', fontSize: 'clamp(0.75rem, 1vw, 0.95rem)', textDecoration: 'none' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = '#D7E2EA'; e.currentTarget.style.color = '#0C0C0C' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#D7E2EA' }}
+                >
+                  {t.hero.seeWork} →
+                </a>
+              </div>
+            </FadeIn>
+
+            <FadeIn delay={0.5} y={20}>
+              <dl className="grid grid-cols-3 gap-4 md:gap-8" style={{ borderTop: '1px solid rgba(215,226,234,0.15)', paddingTop: '1.5rem', maxWidth: '620px' }}>
+                {t.hero.stats.map(stat => (
+                  <div key={stat.label}>
+                    <dt className="font-black leading-none" style={{ color: '#D7E2EA', fontSize: 'clamp(1.6rem, 3vw, 2.6rem)' }}>{stat.value}</dt>
+                    <dd className="font-light leading-snug" style={{ color: '#D7E2EA', opacity: 0.6, fontSize: 'clamp(0.75rem, 1vw, 0.9rem)', marginTop: '0.4rem' }}>{stat.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            </FadeIn>
+          </div>
+
+          {/* Portrait */}
+          <FadeIn delay={0.3} y={30} className="hidden md:flex justify-center">
+            <motion.div
+              animate={{ x: mousePos.x, y: mousePos.y }}
+              transition={{ type: 'spring', stiffness: 120, damping: 18, mass: 0.6 }}
+              style={{ width: 'clamp(260px, 30vw, 440px)' }}
+            >
+              <img
+                src="https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png"
+                alt="Matteo D'Angelo"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+              />
+            </motion.div>
+          </FadeIn>
+        </div>
       </div>
     </section>
   )

@@ -3,39 +3,53 @@ import './index.css'
 import HeroSection from './components/HeroSection'
 import MarqueeSection from './components/MarqueeSection'
 import AboutSection from './components/AboutSection'
+import SelectedWorkSection from './components/SelectedWorkSection'
 import ServicesSection from './components/ServicesSection'
 import HowIWorkPage from './components/HowIWorkPage'
+import CaseStudyPage from './components/CaseStudyPage'
 import ProjectsSection from './components/ProjectsSection'
 import ContactSection from './components/ContactSection'
 import CookieBanner from './components/CookieBanner'
+import { getCaseStudy } from './data/caseStudies'
 
 const HOW_I_WORK_HASH = '#come-lavoro'
+const CASE_PREFIX = '#work/'
+
+// Which page the hash points to: "home", "how" or "case:<slug>"
+function pageFromHash(hash: string) {
+  if (hash === HOW_I_WORK_HASH) return 'how'
+  if (hash.startsWith(CASE_PREFIX)) {
+    const slug = hash.slice(CASE_PREFIX.length)
+    if (getCaseStudy(slug)) return `case:${slug}`
+  }
+  return 'home'
+}
 
 function App() {
-  const [showHowIWork, setShowHowIWork] = useState(() => window.location.hash === HOW_I_WORK_HASH)
+  const [page, setPage] = useState(() => pageFromHash(window.location.hash))
   const returnScroll = useRef<number | null>(null)
   const openedFromSite = useRef(false)
 
-  // "Come lavoro" is a separate page reached via #come-lavoro, so the phone's back button works
+  // "Come lavoro" and each case study are separate pages reached via the hash, so the phone's back button works
   useEffect(() => {
     const onHashChange = () => {
-      const isHow = window.location.hash === HOW_I_WORK_HASH
-      setShowHowIWork(prev => {
-        if (isHow && !prev) {
+      const nextPage = pageFromHash(window.location.hash)
+      setPage(prev => {
+        if (nextPage !== 'home' && prev === 'home') {
           returnScroll.current = window.scrollY
           openedFromSite.current = true
         }
-        return isHow
+        return nextPage
       })
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  // After switching page: top of "Come lavoro", or back where the visitor was (or the clicked section)
+  // After switching page: top of the new page, or back where the visitor was on the home (or the clicked section)
   useEffect(() => {
     requestAnimationFrame(() => {
-      if (showHowIWork) {
+      if (page !== 'home') {
         window.scrollTo(0, 0)
         return
       }
@@ -47,14 +61,20 @@ function App() {
       const target = window.location.hash ? document.querySelector(window.location.hash) : null
       target?.scrollIntoView()
     })
-  }, [showHowIWork])
+  }, [page])
 
+  // Back always goes to the home page, even after moving between case studies
   const goBack = () => {
-    if (openedFromSite.current) window.history.back()
-    else window.location.hash = ''
+    if (openedFromSite.current) {
+      openedFromSite.current = false
+      history.replaceState(null, '', window.location.pathname + window.location.search)
+      setPage('home')
+    } else {
+      window.location.hash = ''
+    }
   }
 
-  if (showHowIWork) {
+  if (page === 'how') {
     return (
       <>
         <HowIWorkPage onBack={goBack} />
@@ -63,11 +83,24 @@ function App() {
     )
   }
 
+  if (page.startsWith('case:')) {
+    const study = getCaseStudy(page.slice('case:'.length))
+    if (study) {
+      return (
+        <>
+          <CaseStudyPage key={study.slug} study={study} onBack={goBack} />
+          <CookieBanner />
+        </>
+      )
+    }
+  }
+
   return (
     <div style={{ backgroundColor: '#0C0C0C', overflowX: 'clip' }}>
       <HeroSection />
       <MarqueeSection />
       <AboutSection />
+      <SelectedWorkSection />
       <ServicesSection />
       <ProjectsSection />
       <ContactSection />
