@@ -38,7 +38,6 @@ export default function HeroSection() {
     { label: t.nav.about, href: '#about' },
     { label: t.nav.services, href: '#services' },
     { label: t.nav.howIWork, href: '#come-lavoro' },
-    { label: t.nav.projects, href: '#projects' },
     { label: t.nav.contact, href: '#contact' },
   ]
 

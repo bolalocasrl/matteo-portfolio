@@ -7,17 +7,19 @@ import SelectedWorkSection from './components/SelectedWorkSection'
 import ServicesSection from './components/ServicesSection'
 import HowIWorkPage from './components/HowIWorkPage'
 import CaseStudyPage from './components/CaseStudyPage'
-import ProjectsSection from './components/ProjectsSection'
+import AllProjectsPage from './components/AllProjectsPage'
 import ContactSection from './components/ContactSection'
 import CookieBanner from './components/CookieBanner'
 import { getCaseStudy } from './data/caseStudies'
 
 const HOW_I_WORK_HASH = '#come-lavoro'
 const CASE_PREFIX = '#work/'
+const ALL_PROJECTS_HASH = '#progetti'
 
 // Which page the hash points to: "home", "how" or "case:<slug>"
 function pageFromHash(hash: string) {
   if (hash === HOW_I_WORK_HASH) return 'how'
+  if (hash === ALL_PROJECTS_HASH) return 'all'
   if (hash.startsWith(CASE_PREFIX)) {
     const slug = hash.slice(CASE_PREFIX.length)
     if (getCaseStudy(slug)) return `case:${slug}`
@@ -83,6 +85,15 @@ function App() {
     )
   }
 
+  if (page === 'all') {
+    return (
+      <>
+        <AllProjectsPage onBack={goBack} />
+        <CookieBanner />
+      </>
+    )
+  }
+
   if (page.startsWith('case:')) {
     const study = getCaseStudy(page.slice('case:'.length))
     if (study) {
@@ -99,10 +110,9 @@ function App() {
     <div style={{ backgroundColor: '#0C0C0C', overflowX: 'clip' }}>
       <HeroSection />
       <MarqueeSection />
-      <AboutSection />
       <SelectedWorkSection />
+      <AboutSection />
       <ServicesSection />
-      <ProjectsSection />
       <ContactSection />
       <CookieBanner />
     </div>

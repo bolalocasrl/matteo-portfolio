@@ -18,7 +18,7 @@ export default function ServicesSection() {
           style={{
             color: '#0C0C0C',
             fontSize: 'clamp(3rem, 12vw, 160px)',
-            marginBottom: 'clamp(3rem, 6vw, 7rem)',
+            marginBottom: 'clamp(2.5rem, 5vw, 5rem)',
             lineHeight: 1,
           }}
         >
@@ -30,7 +30,7 @@ export default function ServicesSection() {
         {mainServices.map((service, i) => (
           <FadeIn key={service.number} delay={i * 0.1} y={30}>
             <div
-              className="flex items-start gap-6 md:gap-10 py-8 sm:py-10 md:py-12"
+              className="flex items-center gap-5 md:gap-10 py-5 sm:py-6"
               style={{
                 borderTop: '1px solid rgba(12,12,12,0.15)',
                 ...(i === mainServices.length - 1 ? { borderBottom: '1px solid rgba(12,12,12,0.15)' } : {})
@@ -40,19 +40,21 @@ export default function ServicesSection() {
                 className="font-black leading-none shrink-0"
                 style={{
                   color: '#0C0C0C',
-                  fontSize: 'clamp(3rem, 10vw, 140px)',
-                  lineHeight: 0.85,
+                  fontSize: 'clamp(2rem, 5vw, 3.5rem)',
+                  lineHeight: 1,
+                  opacity: 0.2,
+                  minWidth: 'clamp(2.8rem, 7vw, 5rem)',
                 }}
               >
                 {service.number}
               </span>
-              <div className="flex flex-col gap-2 pt-2">
+              <div className="flex flex-col gap-1">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <span
                     className="font-medium uppercase"
                     style={{
                       color: '#0C0C0C',
-                      fontSize: 'clamp(1rem, 2.2vw, 2.1rem)',
+                      fontSize: 'clamp(1rem, 1.8vw, 1.6rem)',
                     }}
                   >
                     {service.name}
@@ -63,7 +65,7 @@ export default function ServicesSection() {
                   style={{
                     color: '#0C0C0C',
                     opacity: 0.6,
-                    fontSize: 'clamp(0.85rem, 1.6vw, 1.25rem)',
+                    fontSize: 'clamp(0.85rem, 1.3vw, 1.05rem)',
                   }}
                 >
                   {service.description}

@@ -266,11 +266,11 @@ function ProjectCard({ project, tagLabel, viewLabel, openLabel }: { project: typ
   )
 }
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ standalone = false }: { standalone?: boolean }) {
   const { t } = useLanguage()
   // Store index so filter survives language switches (tag strings stay in English internally)
   const [activeFilterIndex, setActiveFilterIndex] = useState(0)
-  const [showAll, setShowAll] = useState(false)
+  const [showAll, setShowAll] = useState(standalone)
   const filteredProjects = activeFilterIndex === 0
     ? projects
     : projects.filter(p => p.tag === EN_FILTER_TAGS[activeFilterIndex])
@@ -280,7 +280,7 @@ export default function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 relative z-10 px-5 sm:px-8 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-32"
+      className={standalone ? "relative px-5 sm:px-8 md:px-10 pt-10 pb-24" : "rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 relative z-10 px-5 sm:px-8 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-32"}
       style={{ backgroundColor: '#0C0C0C' }}
     >
       <h2
