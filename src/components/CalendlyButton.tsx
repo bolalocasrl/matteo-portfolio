@@ -34,6 +34,16 @@ interface CalendlyButtonProps {
   size?: 'md' | 'sm'
 }
 
+// Opens the Calendly popup (or the page, if the script can't load)
+export async function openCalendly() {
+  try {
+    await loadCalendly()
+    window.Calendly?.initPopupWidget({ url: CALENDLY_URL })
+  } catch {
+    window.open(CALENDLY_URL, '_blank')
+  }
+}
+
 export default function CalendlyButton({ label, size = 'md' }: CalendlyButtonProps) {
   const handleClick = async () => {
     try {
