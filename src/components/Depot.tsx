@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
 import { depotText, CONTAINER_ORDER } from '../depot/content'
-import { getStory, CAROUSEL_UI, TAGS, VISIT, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
+import { getStory, getAboutStory, CAROUSEL_UI, TAGS, VISIT, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
 import { Mock, Fit } from '../depot/Mocks'
 import { openCalendly } from './CalendlyButton'
 
@@ -216,15 +216,16 @@ export default function Depot() {
       {card && !phoneStory && (
         <div
           ref={cardRef}
-          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''}${isProject ? ' cr' : ' ab'}`}
+          className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''} cr`}
           style={cardStyle}
           role="dialog"
           aria-label={isProject ? text.eyebrows[card.id as ProjectId] : text.about.eyebrow}
         >
-          {isProject ? (
+          {(
             <Carousel
               key={card.id + lang}
               id={card.id as ProjectId}
+              story={isProject ? getStory(lang, card.id as ProjectId) : getAboutStory(lang)}
               eyebrow={text.eyebrows[card.id as ProjectId]}
               lang={lang}
               closeLabel={text.close}
@@ -232,8 +233,6 @@ export default function Depot() {
               setDoors={(p, n) => depot.current?.setDoorImages(card.id, p, n)}
               bindDoors={fn => { doorHandler.current = fn }}
             />
-          ) : (
-            <About lang={lang} closeLabel={text.close} onClose={() => toggle(card.id)} />
           )}
         </div>
       )}
@@ -252,60 +251,13 @@ export default function Depot() {
   )
 }
 
-// ---------- About me + contact ----------
-
-function About(props: { lang: 'it' | 'en' | 'es'; closeLabel: string; onClose: () => void }) {
-  const a = depotText[props.lang].about
-  return (
-    <>
-      <div className="cr-head">
-        <span className="eb">{a.eyebrow}</span>
-        <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
-      </div>
-      <div className="ab-body">
-        <div className="ab-side">
-          <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
-          <h2>{a.titleStart}<em>{a.titleAccent}</em></h2>
-        </div>
-        <div className="ab-scroll">
-          <p className="ab-lead">{a.body}</p>
-          {a.chapters.map(ch => (
-            <section key={ch.title}>
-              <h4>{ch.title}</h4>
-              <p>{ch.text}</p>
-            </section>
-          ))}
-        </div>
-      </div>
-      <div className="ab-contact">
-        <p>{a.contactTitle}</p>
-        <div className="btns">
-          {a.buttons.map(b =>
-            b.calendly ? (
-              <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
-            ) : (
-              <a
-                key={b.label}
-                className={b.kind}
-                href={b.href}
-                {...(b.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {b.label}
-              </a>
-            ),
-          )}
-        </div>
-      </div>
-    </>
-  )
-}
-
 // ---------- Project slides ----------
 
 const AUTOPLAY_MS = 5200
 
 function Carousel(props: {
   id: ProjectId
+  story: ProjectStory
   eyebrow: string
   lang: 'it' | 'en' | 'es'
   closeLabel: string
@@ -313,7 +265,7 @@ function Carousel(props: {
   setDoors: (prev: string | null, next: string | null) => void
   bindDoors: (fn: ((dir: -1 | 1) => void) | null) => void
 }) {
-  const story = getStory(props.lang, props.id)
+  const story = props.story
   const slides = story.chapters
   const site = story.site
   const ui = CAROUSEL_UI[props.lang]
@@ -376,12 +328,10 @@ function Carousel(props: {
             <figure className="cr-slide" key={k} aria-hidden={k !== i} data-fit>
               <div className="cr-img"><Visual ch={sl} color={story.color} lang={props.lang} /></div>
               <figcaption>
-                <span className={`tag tag-${sl.tag}`}>{TAGS[props.lang][sl.tag]}</span>
+                <span className={`tag tag-${sl.tag}`}>{sl.label ?? TAGS[props.lang][sl.tag]}</span>
                 <h3>{sl.title}</h3>
                 <p>{sl.text}</p>
-                {sl.tag === 'result' && (
-                  <a className="visit" href={site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
-                )}
+                <EndButtons ch={sl} story={story} lang={props.lang} />
               </figcaption>
             </figure>
           ))}
@@ -426,15 +376,13 @@ function Story(props: {
   setDoors: (prev: string | null, next: string | null) => void
 }) {
   const isProject = props.id !== 'about'
-  const data = isProject ? getStory(props.lang, props.id as ProjectId) : null
-  const slides = data?.chapters ?? []
+  const data = isProject ? getStory(props.lang, props.id as ProjectId) : getAboutStory(props.lang)
+  const slides = data.chapters
   const n = slides.length
-  const a = depotText[props.lang].about
   const ui = CAROUSEL_UI[props.lang]
   const scroller = useRef<HTMLDivElement>(null)
   const [idx, setIdx] = useState(0)
   const [atEnd, setAtEnd] = useState(false)
-  const COPIES = 1
 
   // where the container mouth is: items fold back into it
   const mouthTop = props.rect.top
@@ -444,7 +392,7 @@ function Story(props: {
     const el = scroller.current
     if (!el) return
     let raf = 0
-    let auto = isProject
+    let auto = true
     let lastIdx = -1
     const items = () => Array.from(el.querySelectorAll<HTMLElement>('.vs-item'))
 
@@ -463,7 +411,7 @@ function Story(props: {
       })
       const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 24
       setAtEnd(prev => (prev === end ? prev : end))
-      if (isProject) {
+      {
         const i = best % n
         if (i !== lastIdx) { lastIdx = i; setIdx(i); props.setDoors(slides[(i - 1 + n) % n].door, slides[(i + 1) % n].door) }
       }
@@ -492,7 +440,7 @@ function Story(props: {
   return (
     <div className={`vs${props.show ? ' show' : ''}`} style={{ top: mouthTop }} role="dialog" aria-label={props.eyebrow}>
       <div className="vs-head" style={{ height: Math.max(40, mouthBottom - mouthTop) }} aria-hidden="true">
-        {data ? (
+        {isProject ? (
           <>
             <BrandMark story={data} />
             <strong>{data.name}</strong>
@@ -510,54 +458,26 @@ function Story(props: {
       </div>
       <div className="vs-scroll" ref={scroller}>
         <div style={{ height: Math.max(40, mouthBottom - mouthTop) + 8 }} aria-hidden="true" />
-        {isProject
-          ? Array.from({ length: COPIES }, (_, c) =>
-              slides.map((sl, k) => (
-                <article className="vs-item" key={`${c}-${k}`} data-copy={k === 0 ? c : undefined} aria-hidden={c > 0}>
-                  <div className="vs-img"><Visual ch={sl} color={data!.color} lang={props.lang} crop={40} /></div>
-                  <span className={`tag tag-${sl.tag}`}>{TAGS[props.lang][sl.tag]}</span>
-                  <h3>{sl.title}</h3>
-                  <p>{sl.text}</p>
-                </article>
-              )),
-            )
-          : (
-            <>
-              <article className="vs-item vs-about">
-                <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
-                <h3>{a.titleStart}<em>{a.titleAccent}</em></h3>
-                <p>{a.body}</p>
-              </article>
-              {a.chapters.map((ch, k) => (
-                <article className="vs-item vs-chapter" key={ch.title}>
-                  <span className="vs-num">{String(k + 1).padStart(2, '0')}</span>
-                  <h3>{ch.title}</h3>
-                  <p>{ch.text}</p>
-                </article>
-              ))}
-              <article className="vs-item vs-contact">
-                <p className="strong">{a.contactTitle}</p>
-                <div className="btns">
-                  {a.buttons.map(b =>
-                    b.calendly ? (
-                      <button key={b.label} className={b.kind} onClick={() => openCalendly()}>{b.label}</button>
-                    ) : (
-                      <a key={b.label} className={b.kind} href={b.href}>{b.label}</a>
-                    ),
-                  )}
-                </div>
-              </article>
-            </>
-          )}
-        <div style={{ height: isProject ? 8 : '45vh' }} aria-hidden="true" />
+        {slides.map((sl, k) => (
+          <article className="vs-item" key={k}>
+            <div className="vs-img"><Visual ch={sl} color={data.color} lang={props.lang} crop={40} /></div>
+            <span className={`tag tag-${sl.tag}`}>{sl.label ?? TAGS[props.lang][sl.tag]}</span>
+            <h3>{sl.title}</h3>
+            <p>{sl.text}</p>
+            {sl.contact && <EndButtons ch={sl} story={data} lang={props.lang} />}
+          </article>
+        ))}
+        <div style={{ height: 8 }} aria-hidden="true" />
       </div>
-      <div className={`vs-bar${atEnd && data ? ' end' : ''}`}>
-        {atEnd && data ? (
-          <a className="visit" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
+      <div className={`vs-bar${atEnd ? ' end' : ''}`}>
+        {atEnd ? (
+          data.site
+            ? <a className="visit" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
+            : <a className="visit" href={EMAIL}>hello@matteodangelo.eu</a>
         ) : (
           <>
             <span className="eb">{props.eyebrow}</span>
-            {isProject && <span className="cr-count">{idx + 1} {ui.of} {n}</span>}
+            <span className="cr-count">{idx + 1} {ui.of} {n}</span>
           </>
         )}
         <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
@@ -586,6 +506,22 @@ function Brand({ story }: { story: ProjectStory }) {
 function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lang: 'it' | 'en' | 'es'; crop?: number }) {
   if (ch.mock) return <Mock id={ch.mock} lang={lang} crop={crop} />
   if (ch.img) return <img src={ch.img} alt={ch.title} draggable={false} />
+  if (ch.photo)
+    return (
+      <Fit crop={crop}>
+        <div className="vz vz-photo" style={{ ['--pc' as string]: color }}>
+          <img src={ch.photo} alt="Matteo D'Angelo" />
+        </div>
+      </Fit>
+    )
+  if (ch.stats)
+    return (
+      <Fit crop={crop}>
+        <div className="vz vz-stats" style={{ ['--pc' as string]: color }}>
+          {ch.stats.map(st => <div key={st.l}><b>{st.n}</b><small>{st.l}</small></div>)}
+        </div>
+      </Fit>
+    )
   if (ch.tag === 'problem')
     return (
       <Fit crop={crop}>
@@ -604,4 +540,22 @@ function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lan
       </div>
     </Fit>
   )
+}
+
+function EndButtons({ ch, story, lang }: { ch: Chapter; story: ProjectStory; lang: 'it' | 'en' | 'es' }) {
+  if (ch.contact) {
+    const a = depotText[lang].about
+    return (
+      <span className="end-btns">
+        {a.buttons.map(b =>
+          b.calendly
+            ? <button key={b.label} className="ghost" onClick={() => openCalendly()}>{b.label}</button>
+            : <a key={b.label} className="visit" href={b.href}>{b.label}</a>,
+        )}
+      </span>
+    )
+  }
+  if (ch.tag === 'result' && story.site)
+    return <a className="visit" href={story.site.href} target="_blank" rel="noopener noreferrer">{VISIT[lang]} ↗</a>
+  return null
 }

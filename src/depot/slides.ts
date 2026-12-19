@@ -1,4 +1,5 @@
 import type { Language } from '../i18n/translations'
+import { depotText } from './content'
 
 // Slides shown inside each project container (carousel).
 // Images are screenshots of the real sites and apps (app data = demo names).
@@ -208,7 +209,11 @@ export type MockId =
   | 'ponte-site' | 'ponte-day' | 'ponte-menu' | 'ponte-reviews'
 
 export interface Chapter {
-  tag: 'problem' | 'solution' | 'result'
+  tag: 'problem' | 'solution' | 'result' | 'story'
+  label?: string
+  stats?: { n: string; l: string }[]
+  photo?: string
+  contact?: boolean
   title: string
   text: string
   img?: string
@@ -224,7 +229,7 @@ export interface ProjectStory {
   color: string
   logo?: string
   monogram?: string
-  site: { label: string; href: string }
+  site?: { label: string; href: string }
   chapters: Chapter[]
 }
 
@@ -414,9 +419,9 @@ export function getStory(lang: Language, id: ProjectId): ProjectStory {
 export const VISIT: Record<Language, string> = { it: 'Visita il sito', en: 'Visit the site', es: 'Visita la web' }
 
 export const TAGS: Record<Language, Record<Chapter['tag'], string>> = {
-  it: { problem: 'Il problema', solution: 'La soluzione', result: 'Il risultato' },
-  en: { problem: 'The problem', solution: 'The solution', result: 'The result' },
-  es: { problem: 'El problema', solution: 'La solución', result: 'El resultado' },
+  it: { problem: 'Il problema', solution: 'La soluzione', result: 'Il risultato', story: 'La mia storia' },
+  en: { problem: 'The problem', solution: 'The solution', result: 'The result', story: 'My story' },
+  es: { problem: 'El problema', solution: 'La solución', result: 'El resultado', story: 'Mi historia' },
 }
 
 export const PROJECT_IDS: ProjectId[] = ['klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
@@ -425,4 +430,32 @@ export const CAROUSEL_UI: Record<Language, { prev: string; next: string; want: s
   it: { prev: 'Precedente', next: 'Successiva', want: 'Ne voglio uno così', of: 'di' },
   en: { prev: 'Previous', next: 'Next', want: 'I want one like this', of: 'of' },
   es: { prev: 'Anterior', next: 'Siguiente', want: 'Quiero uno así', of: 'de' },
+}
+
+// ---------- About me, told the same way ----------
+
+const ABOUT_VIS: Record<Language, { label: string; contact: string; people: string; editions: string; deg: string; master: string; consult: string; target: string; team: string; cities: string; events: string; checks: string[]; role: string }> = {
+  it: { label: 'Chi sono', contact: 'Parliamone', people: 'persone a festa (si partiva da 250)', editions: 'edizioni', deg: 'Laurea in Economia', master: 'Master Green Economy', consult: 'Consulente aziendale',
+    target: 'obiettivi, primo trimestre', team: 'di tutto il team', cities: 'città europee', events: 'arte e musica', checks: ['Un sito che porta clienti', 'Parole semplici, niente tecnicismi', 'Una persona che risponde'], role: 'Web designer · Barcellona' },
+  en: { label: 'About me', contact: "Let's talk", people: 'people per party (from 250)', editions: 'editions', deg: 'Degree in Economics', master: 'Master’s in Green Economy', consult: 'Business consultant',
+    target: 'of targets, first quarter', team: 'in the whole team', cities: 'European cities', events: 'art and music', checks: ['A website that brings customers', 'Plain words, no jargon', 'A person who answers'], role: 'Web designer · Barcelona' },
+  es: { label: 'Sobre mí', contact: 'Hablemos', people: 'personas por fiesta (desde 250)', editions: 'ediciones', deg: 'Grado en Economía', master: 'Máster Green Economy', consult: 'Consultor de empresas',
+    target: 'de objetivos, primer trimestre', team: 'de todo el equipo', cities: 'ciudades europeas', events: 'arte y música', checks: ['Una web que trae clientes', 'Palabras sencillas, sin tecnicismos', 'Una persona que responde'], role: 'Diseñador web · Barcelona' },
+}
+
+export function getAboutStory(lang: Language): ProjectStory {
+  const a = depotText[lang].about
+  const v = ABOUT_VIS[lang]
+  const ch = a.chapters
+  const photo = '/matte.webp'
+  const chapters: Chapter[] = [
+    { tag: 'story', label: v.label, title: a.titleStart + a.titleAccent, text: a.body, photo, door: photo },
+    { tag: 'story', title: ch[0].title, text: ch[0].text, stats: [{ n: '500+', l: v.people }, { n: '10', l: v.editions }], door: photo },
+    { tag: 'story', title: ch[1].title, text: ch[1].text, img: '/slides/wth-2.webp', door: '/slides/wth-2.webp' },
+    { tag: 'story', title: ch[2].title, text: ch[2].text, stats: [{ n: '2021', l: v.deg }, { n: '2022', l: v.master }, { n: '2022–23', l: v.consult }], door: photo },
+    { tag: 'story', title: ch[3].title, text: ch[3].text, stats: [{ n: '+200%', l: v.target }, { n: '#1', l: v.team }], door: photo },
+    { tag: 'story', title: ch[4].title, text: ch[4].text, stats: [{ n: '4', l: v.cities }, { n: '∞', l: v.events }], door: photo },
+    { tag: 'result', label: v.contact, title: ch[5].title, text: a.contactTitle, checks: v.checks, contact: true, door: photo },
+  ]
+  return { name: "Matteo D'Angelo", category: v.role, color: '#7621B0', logo: photo, chapters }
 }
