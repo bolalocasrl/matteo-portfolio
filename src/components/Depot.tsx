@@ -528,7 +528,7 @@ function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lan
       <Fit crop={crop}>
         <div className="vz vz-time" style={{ ['--pc' as string]: color }}>
           {ch.timeline.map((t, k) => (
-            <div key={t.y} style={{ animationDelay: `${k * 90}ms` }}><b>{t.y}</b><i /><small>{t.l}</small></div>
+            <div key={t.l} style={{ animationDelay: `${k * 90}ms` }}><b>{t.y || '\u00a0'}</b><i /><small>{t.l}</small></div>
           ))}
         </div>
       </Fit>

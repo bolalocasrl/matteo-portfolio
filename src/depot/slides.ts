@@ -435,12 +435,12 @@ export const CAROUSEL_UI: Record<Language, { prev: string; next: string; want: s
 
 // ---------- About me, told the same way ----------
 
-const ABOUT_VIS: Record<Language, { label: string; contact: string; people: string; years: string; editions: string; deg: string; master: string; consult: string; digital: string; target: string; team: string; cities: string; events: string; checks: string[]; role: string }> = {
-  it: { label: 'Chi sono', contact: 'Parliamone', people: 'persone a evento', years: 'anni di eventi e marketing', editions: 'edizioni', deg: 'Laurea in Economia', master: 'Master Green Economy', consult: 'Consulente aziendale', digital: 'Siti e web app',
+const ABOUT_VIS: Record<Language, { label: string; contact: string; people: string; years: string; editions: string; deg: string; master: string; consult: string; digital: string; sales: string; target: string; team: string; cities: string; events: string; checks: string[]; role: string }> = {
+  it: { label: 'Chi sono', contact: 'Parliamone', people: 'persone a evento', years: 'anni di eventi e marketing', editions: 'edizioni', deg: 'Laurea in Economia', master: 'Master Green Economy', consult: 'Consulente aziendale', digital: 'Siti e web app', sales: 'Vendite B2B (SDR/BDR)',
     target: 'obiettivi, primo trimestre', team: 'di tutto il team', cities: 'città europee', events: 'arte e musica', checks: ['Un sito che porta clienti', 'Parole semplici, niente tecnicismi', 'Una persona che risponde'], role: 'Web designer · Barcellona' },
-  en: { label: 'About me', contact: "Let's talk", people: 'people per event', years: 'years of events and marketing', editions: 'editions', deg: 'Degree in Economics', master: 'Master’s in Green Economy', consult: 'Business consultant', digital: 'Websites and web apps',
+  en: { label: 'About me', contact: "Let's talk", people: 'people per event', years: 'years of events and marketing', editions: 'editions', deg: 'Degree in Economics', master: 'Master’s in Green Economy', consult: 'Business consultant', digital: 'Websites and web apps', sales: 'B2B sales (SDR/BDR)',
     target: 'of targets, first quarter', team: 'in the whole team', cities: 'European cities', events: 'art and music', checks: ['A website that brings customers', 'Plain words, no jargon', 'A person who answers'], role: 'Web designer · Barcelona' },
-  es: { label: 'Sobre mí', contact: 'Hablemos', people: 'personas por evento', years: 'años de eventos y marketing', editions: 'ediciones', deg: 'Grado en Economía', master: 'Máster Green Economy', consult: 'Consultor de empresas', digital: 'Webs y web apps',
+  es: { label: 'Sobre mí', contact: 'Hablemos', people: 'personas por evento', years: 'años de eventos y marketing', editions: 'ediciones', deg: 'Grado en Economía', master: 'Máster Green Economy', consult: 'Consultor de empresas', digital: 'Webs y web apps', sales: 'Ventas B2B (SDR/BDR)',
     target: 'de objetivos, primer trimestre', team: 'de todo el equipo', cities: 'ciudades europeas', events: 'arte y música', checks: ['Una web que trae clientes', 'Palabras sencillas, sin tecnicismos', 'Una persona que responde'], role: 'Diseñador web · Barcelona' },
 }
 
@@ -454,7 +454,7 @@ export function getAboutStory(lang: Language): ProjectStory {
     { tag: 'story', label: v.label, title: a.titleStart + a.titleAccent, text: a.body, photo, door },
     { tag: 'story', title: ch[0].title, text: ch[0].text, stats: [{ n: '+200%', l: v.target }, { n: '#1', l: v.team }], door },
     { tag: 'story', title: ch[1].title, text: ch[1].text, stats: [{ n: '10+', l: v.years }, { n: '500+', l: v.people }, { n: '4', l: v.cities }], door },
-    { tag: 'story', title: ch[2].title, text: ch[2].text, timeline: [{ y: '2021', l: v.deg }, { y: '2022', l: v.master }, { y: '2023', l: v.consult }, { y: '2024', l: 'Point of View' }, { y: '2025', l: v.digital }], door },
+    { tag: 'story', title: ch[2].title, text: ch[2].text, timeline: [{ y: '2021', l: v.deg }, { y: '', l: v.master }, { y: '', l: v.consult }, { y: '', l: v.sales }, { y: '2026', l: v.digital }], door },
     { tag: 'result', label: v.contact, title: ch[3].title, text: a.contactTitle, checks: v.checks, contact: true, door },
   ]
   return { name: "Matteo D'Angelo", category: v.role, color: '#7621B0', logo: photo, chapters }
