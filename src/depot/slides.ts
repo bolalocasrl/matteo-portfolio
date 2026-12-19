@@ -197,12 +197,220 @@ const TEXT: Record<Language, Record<ProjectId, T[]>> = {
 
 const SITE_LABEL: Record<Language, string> = { it: 'Il sito', en: 'Live site', es: 'La web' }
 
-export function getProjectSlides(lang: Language, id: ProjectId): ProjectSlides {
+// ---------- Story: problem → what I built → result ----------
+
+export type MockId =
+  | 'kl-brand' | 'kl-book' | 'kl-roll' | 'kl-remind'
+  | 'wth-home' | 'wth-rooms' | 'wth-party' | 'wth-shop'
+
+export interface Chapter {
+  tag: 'problem' | 'solution' | 'result'
+  title: string
+  text: string
+  img?: string
+  door: string // image painted on the container door
+  mock?: MockId
+  bubbles?: string[] // problem: what customers kept asking
+  checks?: string[] // result
+}
+
+export interface ProjectStory {
+  name: string
+  category: string
+  color: string
+  logo?: string
+  monogram?: string
+  site: { label: string; href: string }
+  chapters: Chapter[]
+}
+
+type Meta = { name: string; color: string; logo?: string; monogram?: string }
+const META: Record<ProjectId, Meta> = {
+  klienta: { name: 'Klienta', color: '#1F7A4A', logo: '/logos/klienta.png' },
+  sciaram33: { name: 'Sciaram33', color: '#8C3B3B', logo: '/logos/sciaram33.png' },
+  wth: { name: 'Wooden Tree House', color: '#6E4B2E', logo: '/logos/wth.png' },
+  semmi: { name: 'Da Semmi', color: '#B5412F', logo: '/logos/semmi.png' },
+  nicole: { name: 'Nicole Belentani', color: '#2E6B5E', monogram: 'NB' },
+  ponte: { name: 'Il Ponte', color: '#D9A23A', logo: '/logos/ponte.png' },
+}
+
+// which slides of TEXT/IMAGES tell the "what I built" part, and which ones get a rebuilt screen
+const SOLUTION: Record<ProjectId, { i: number; mock?: MockId }[]> = {
+  klienta: [{ i: 1, mock: 'kl-brand' }, { i: 2, mock: 'kl-book' }, { i: 3, mock: 'kl-roll' }, { i: 4, mock: 'kl-remind' }],
+  wth: [{ i: 0, mock: 'wth-home' }, { i: 1, mock: 'wth-rooms' }, { i: 5, mock: 'wth-party' }, { i: 6, mock: 'wth-shop' }],
+  sciaram33: [{ i: 0 }, { i: 2 }, { i: 3 }, { i: 4 }],
+  semmi: [{ i: 0 }, { i: 1 }, { i: 2 }, { i: 4 }],
+  nicole: [{ i: 0 }, { i: 2 }, { i: 3 }, { i: 4 }],
+  ponte: [{ i: 0 }, { i: 1 }, { i: 2 }, { i: 4 }],
+}
+
+type Frame = {
+  category: string
+  problem: [string, string]
+  bubbles: string[]
+  result: [string, string]
+  checks: string[]
+  override?: Record<number, [string, string]>
+}
+
+const FRAME: Record<Language, Record<ProjectId, Frame>> = {
+  it: {
+    klienta: {
+      category: 'App per studi di pilates e yoga',
+      problem: ['Prima: WhatsApp e quaderno.', 'Chi viene stasera, chi disdice, quante lezioni restano: per i titolari di studi di pilates e yoga erano ore di messaggi ogni settimana.'],
+      bubbles: ['C’è posto alle 18?', 'Mercoledì non vengo 🙏', 'Quante lezioni mi restano?'],
+      result: ['Le sere tornano libere.', 'Le domande di tutti i giorni ora hanno una risposta nell’app. Al titolare resta il tempo per insegnare.'],
+      checks: ['Prenotazioni e disdette senza messaggi', 'Pacchetti che si aggiornano da soli', 'Ore risparmiate ogni settimana'],
+    },
+    sciaram33: {
+      category: 'Studio di pilates e yoga · sito + app',
+      problem: ['Uno studio curato, gestito a mano.', 'Silvia voleva un sito all’altezza dello studio e passava ore a gestire prenotazioni e pacchetti in chat.'],
+      bubbles: ['Posso venire giovedì?', 'Mi segni la lezione?', 'Quante me ne restano?'],
+      result: ['Silvia insegna, l’app gestisce.', 'I clienti prenotano e controllano il pacchetto da soli. A lei arriva tutto in una schermata.'],
+      checks: ['Prenotazioni senza chat', 'Niente conti a memoria', 'Ore di messaggi risparmiate'],
+    },
+    wth: {
+      category: 'Casa sull’albero e community · Bologna',
+      problem: ['Una community sparsa sui social.', 'Feste, casetta, bar su ruote e shop vivevano tra post e passaparola: chi arrivava non trovava un posto unico.'],
+      bubbles: ['Quando è la prossima festa?', 'Dove trovo la casetta alcolica?', 'Le maglie dove si comprano?'],
+      result: ['Un indirizzo da dare a tutti.', 'Basta un link in bio: feste, casetta, collaborazioni e shop in un posto solo, aperto da ovunque.'],
+      checks: ['Tutto il progetto in un link', 'Meno domande in DM', 'Shop sempre aperto'],
+      override: { 0: ['Una casa digitale, ovunque.', 'Un indirizzo solo per tutto il mondo della casetta, bello da aprire anche dal telefono.'] },
+    },
+    semmi: {
+      category: 'Macelleria di paese · Pieve di Cento',
+      problem: ['Una bottega storica, invisibile online.', 'Cinquant’anni di storia, ma per sapere orari o come ordinare bisognava telefonare.'],
+      bubbles: ['Siete aperti oggi?', 'Si può ritirare il pomeriggio?', 'Che orari fate a Natale?'],
+      result: ['Meno telefonate, più tempo al banco.', 'Orari, ordini e contatti sono sempre giusti online. Samuele risponde solo a chi ordina.'],
+      checks: ['Orari e feste sempre aggiornati', 'Ordini spiegati in tre passi', 'Una lista email tutta sua'],
+    },
+    nicole: {
+      category: 'Nutrizionista · San Giovanni in Persiceto',
+      problem: ['Giovane e appena partita.', 'Una nutrizionista appena iscritta all’albo doveva farsi trovare e ispirare fiducia da subito.'],
+      bubbles: ['Di cosa si occupa?', 'Come funziona la prima visita?', 'Dove riceve?'],
+      result: ['I pazienti arrivano già informati.', 'Chi la contatta sa già chi è, come lavora e cosa aspettarsi. Meno spiegazioni, più visite.'],
+      checks: ['Servizi e metodo chiari', 'Richieste dirette in email', 'Fiducia prima del primo incontro'],
+    },
+    ponte: {
+      category: 'Pizzeria a Mercabarna · Barcellona',
+      problem: ['Il menù cambia ogni giorno.', 'In un mercato dove si lavora dall’alba, i clienti volevano sapere cosa c’era oggi senza chiamare.'],
+      bubbles: ['Cosa c’è oggi di menù?', 'Fino a che ora siete aperti?', 'Si può ordinare al telefono?'],
+      result: ['Il menù del giorno, senza chiamate.', 'Il titolare lo carica la mattina e i clienti lo vedono subito, in tre lingue.'],
+      checks: ['Aggiornato dal titolare in un minuto', 'Menù e prezzi sempre online', 'Spagnolo, italiano e inglese'],
+    },
+  },
+  en: {
+    klienta: {
+      category: 'App for pilates and yoga studios',
+      problem: ['Before: WhatsApp and a notebook.', 'Who’s coming tonight, who cancels, how many classes are left: for pilates and yoga studio owners it meant hours of messages every week.'],
+      bubbles: ['Any spot at 6pm?', 'Can’t make it Wednesday 🙏', 'How many classes do I have left?'],
+      result: ['Evenings are free again.', 'Everyday questions now get answered by the app. The owner gets time back to teach.'],
+      checks: ['Bookings and cancellations without messages', 'Packages that update themselves', 'Hours saved every week'],
+    },
+    sciaram33: {
+      category: 'Pilates and yoga studio · site + app',
+      problem: ['A beautiful studio, run by hand.', 'Silvia wanted a website that matched her studio, and spent hours handling bookings and packages in chats.'],
+      bubbles: ['Can I come on Thursday?', 'Can you book me in?', 'How many do I have left?'],
+      result: ['Silvia teaches, the app does the rest.', 'Clients book and check their package on their own. She sees everything on one screen.'],
+      checks: ['Bookings without chats', 'No more mental maths', 'Hours of messages saved'],
+    },
+    wth: {
+      category: 'Treehouse and community · Bologna',
+      problem: ['A community scattered across social media.', 'Parties, the treehouse, the bar on wheels and the shop lived in posts and word of mouth: newcomers found no single place.'],
+      bubbles: ['When is the next party?', 'Where’s the bar on wheels?', 'Where can I buy the t-shirts?'],
+      result: ['One address to give everyone.', 'One link in bio: parties, treehouse, collaborations and shop in one place, open from anywhere.'],
+      checks: ['The whole project in one link', 'Fewer questions in DMs', 'A shop that never closes'],
+      override: { 0: ['A digital home, anywhere.', 'One address for the whole treehouse world, nice to open on a phone too.'] },
+    },
+    semmi: {
+      category: 'Village butcher · Pieve di Cento',
+      problem: ['A historic shop, invisible online.', 'Fifty years of history, but to find opening hours or how to order you had to call.'],
+      bubbles: ['Are you open today?', 'Can I pick up in the afternoon?', 'What are your Christmas hours?'],
+      result: ['Fewer calls, more time at the counter.', 'Hours, orders and contacts are always right online. Samuele only answers people who order.'],
+      checks: ['Hours and holidays always updated', 'Ordering explained in three steps', 'An email list of his own'],
+    },
+    nicole: {
+      category: 'Nutritionist · San Giovanni in Persiceto',
+      problem: ['Young and just starting out.', 'A newly registered nutritionist needed to be found and to inspire trust from day one.'],
+      bubbles: ['What do you specialise in?', 'How does the first visit work?', 'Where do you see patients?'],
+      result: ['Patients arrive already informed.', 'People who get in touch already know who she is, how she works and what to expect. Less explaining, more visits.'],
+      checks: ['Clear services and method', 'Requests straight to her inbox', 'Trust before the first meeting'],
+    },
+    ponte: {
+      category: 'Pizzeria at Mercabarna · Barcelona',
+      problem: ['The menu changes every day.', 'In a market where work starts at dawn, customers wanted to know what was on today without calling.'],
+      bubbles: ['What’s on the menu today?', 'Until what time are you open?', 'Can I order by phone?'],
+      result: ['The daily menu, no calls needed.', 'The owner uploads it in the morning and customers see it right away, in three languages.'],
+      checks: ['Updated by the owner in a minute', 'Menu and prices always online', 'Spanish, Italian and English'],
+    },
+  },
+  es: {
+    klienta: {
+      category: 'App para estudios de pilates y yoga',
+      problem: ['Antes: WhatsApp y libreta.', 'Quién viene esta noche, quién cancela, cuántas clases quedan: para los dueños de estudios de pilates y yoga eran horas de mensajes cada semana.'],
+      bubbles: ['¿Hay plaza a las 18?', 'El miércoles no voy 🙏', '¿Cuántas clases me quedan?'],
+      result: ['Las tardes vuelven a ser libres.', 'Las preguntas de cada día ahora las responde la app. Al dueño le queda tiempo para dar clase.'],
+      checks: ['Reservas y cancelaciones sin mensajes', 'Bonos que se actualizan solos', 'Horas ahorradas cada semana'],
+    },
+    sciaram33: {
+      category: 'Estudio de pilates y yoga · web + app',
+      problem: ['Un estudio cuidado, gestionado a mano.', 'Silvia quería una web a la altura de su estudio y pasaba horas gestionando reservas y bonos por chat.'],
+      bubbles: ['¿Puedo ir el jueves?', '¿Me apuntas a la clase?', '¿Cuántas me quedan?'],
+      result: ['Silvia da clase, la app gestiona.', 'Los clientes reservan y miran su bono solos. A ella le llega todo en una pantalla.'],
+      checks: ['Reservas sin chats', 'Sin cuentas de memoria', 'Horas de mensajes ahorradas'],
+    },
+    wth: {
+      category: 'Casa del árbol y comunidad · Bolonia',
+      problem: ['Una comunidad repartida por las redes.', 'Fiestas, casa, bar sobre ruedas y tienda vivían entre posts y boca a boca: quien llegaba no encontraba un sitio único.'],
+      bubbles: ['¿Cuándo es la próxima fiesta?', '¿Dónde está el bar sobre ruedas?', '¿Dónde se compran las camisetas?'],
+      result: ['Una dirección para darle a todos.', 'Un enlace en la bio: fiestas, casa, colaboraciones y tienda en un solo sitio, abierto desde cualquier lugar.'],
+      checks: ['Todo el proyecto en un enlace', 'Menos preguntas por DM', 'Una tienda siempre abierta'],
+      override: { 0: ['Una casa digital, en cualquier lugar.', 'Una sola dirección para todo el mundo de la casa, bonita de abrir también desde el móvil.'] },
+    },
+    semmi: {
+      category: 'Carnicería de pueblo · Pieve di Cento',
+      problem: ['Una tienda histórica, invisible online.', 'Cincuenta años de historia, pero para saber horarios o cómo pedir había que llamar.'],
+      bubbles: ['¿Abrís hoy?', '¿Se puede recoger por la tarde?', '¿Qué horario tenéis en Navidad?'],
+      result: ['Menos llamadas, más tiempo en el mostrador.', 'Horarios, pedidos y contactos siempre correctos online. Samuele solo atiende a quien pide.'],
+      checks: ['Horarios y festivos al día', 'Pedidos explicados en tres pasos', 'Una lista de emails propia'],
+    },
+    nicole: {
+      category: 'Nutricionista · San Giovanni in Persiceto',
+      problem: ['Joven y recién empezando.', 'Una nutricionista recién colegiada necesitaba que la encontraran e inspirar confianza desde el primer día.'],
+      bubbles: ['¿De qué te ocupas?', '¿Cómo es la primera visita?', '¿Dónde atiendes?'],
+      result: ['Los pacientes llegan ya informados.', 'Quien la contacta ya sabe quién es, cómo trabaja y qué esperar. Menos explicaciones, más visitas.'],
+      checks: ['Servicios y método claros', 'Consultas directas a su correo', 'Confianza antes del primer encuentro'],
+    },
+    ponte: {
+      category: 'Pizzería en Mercabarna · Barcelona',
+      problem: ['El menú cambia cada día.', 'En un mercado donde se trabaja desde el amanecer, los clientes querían saber qué había hoy sin llamar.'],
+      bubbles: ['¿Qué hay hoy de menú?', '¿Hasta qué hora abrís?', '¿Se puede pedir por teléfono?'],
+      result: ['El menú del día, sin llamadas.', 'El dueño lo sube por la mañana y los clientes lo ven al momento, en tres idiomas.'],
+      checks: ['Lo actualiza el dueño en un minuto', 'Menú y precios siempre online', 'Español, italiano e inglés'],
+    },
+  },
+}
+
+export function getStory(lang: Language, id: ProjectId): ProjectStory {
+  const f = FRAME[lang][id]
+  const m = META[id]
+  const texts = TEXT[lang][id]
   const imgs = IMAGES[id]
-  return {
-    site: { label: SITE_LABEL[lang], href: SITES[id] },
-    slides: TEXT[lang][id].map(([title, text], i) => ({ img: imgs[i], title, text })),
-  }
+  const chapters: Chapter[] = [
+    { tag: 'problem', title: f.problem[0], text: f.problem[1], bubbles: f.bubbles, door: imgs[0] },
+    ...SOLUTION[id].map(({ i, mock }) => {
+      const [title, text] = f.override?.[i] ?? texts[i]
+      return { tag: 'solution' as const, title, text, img: mock ? undefined : imgs[i], door: imgs[i], mock }
+    }),
+    { tag: 'result', title: f.result[0], text: f.result[1], checks: f.checks, door: imgs[imgs.length - 1] },
+  ]
+  return { name: m.name, category: f.category, color: m.color, logo: m.logo, monogram: m.monogram, site: { label: SITE_LABEL[lang], href: SITES[id] }, chapters }
+}
+
+export const TAGS: Record<Language, Record<Chapter['tag'], string>> = {
+  it: { problem: 'Il problema', solution: 'La soluzione', result: 'Il risultato' },
+  en: { problem: 'The problem', solution: 'The solution', result: 'The result' },
+  es: { problem: 'El problema', solution: 'La solución', result: 'El resultado' },
 }
 
 export const PROJECT_IDS: ProjectId[] = ['klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
