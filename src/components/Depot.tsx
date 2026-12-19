@@ -464,7 +464,6 @@ function Story(props: {
             <span className={`tag tag-${sl.tag}`}>{sl.label ?? TAGS[props.lang][sl.tag]}</span>
             <h3>{sl.title}</h3>
             <p>{sl.text}</p>
-            {sl.contact && <EndButtons ch={sl} story={data} lang={props.lang} />}
           </article>
         ))}
         <div style={{ height: 8 }} aria-hidden="true" />
@@ -473,7 +472,16 @@ function Story(props: {
         {atEnd ? (
           data.site
             ? <a className="visit" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
-            : <a className="visit" href={EMAIL}>hello@matteodangelo.eu</a>
+            : (
+              <span className="vs-icons">
+                <a className="vs-ic primary" href={EMAIL} aria-label="hello@matteodangelo.eu">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></svg>
+                </a>
+                <button className="vs-ic" onClick={() => openCalendly()} aria-label={depotText[props.lang].about.buttons[1].label}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></svg>
+                </button>
+              </span>
+            )
         ) : (
           <>
             <span className="eb">{props.eyebrow}</span>
@@ -511,6 +519,16 @@ function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lan
       <Fit crop={crop}>
         <div className="vz vz-photo" style={{ ['--pc' as string]: color }}>
           <img src={ch.photo} alt="Matteo D'Angelo" />
+        </div>
+      </Fit>
+    )
+  if (ch.timeline)
+    return (
+      <Fit crop={crop}>
+        <div className="vz vz-time" style={{ ['--pc' as string]: color }}>
+          {ch.timeline.map((t, k) => (
+            <div key={t.y} style={{ animationDelay: `${k * 90}ms` }}><b>{t.y}</b><i /><small>{t.l}</small></div>
+          ))}
         </div>
       </Fit>
     )

@@ -82,7 +82,7 @@ export const depotText: Record<Language, DepotText> = {
       chapters: [
         { title: 'Primo del team, nelle vendite.', text: 'Oggi sono Business Developer per una big tech a Barcellona: nel primo trimestre ho superato gli obiettivi di oltre il 200% e sono arrivato primo di tutto il team. Ascoltare un titolare e trovargli la soluzione giusta è lo stesso lavoro che faccio con i siti.' },
         { title: 'Eventi e marketing, da sempre.', text: 'Da più di dieci anni organizzo eventi e curo il marketing: feste da oltre 500 persone, una casetta sull’albero diventata community, un brand di arte e musica in 4 città europee. So cosa serve per farsi notare e riempire una sala.' },
-        { title: 'Economia e consulenza.', text: 'Laurea in Economia, master in Green Economy, poi consulente aziendale a Bologna: ho visto da vicino come lavorano le piccole imprese e cosa gli serve davvero.' },
+        { title: 'Il mio percorso.', text: 'Economia, consulenza alle piccole imprese, eventi e poi il digitale: ogni tappa mi ha insegnato qualcosa che oggi uso nei siti dei miei clienti.' },
         { title: 'Cosa ci guadagni tu.', text: 'Un sito pensato per portarti clienti e farti risparmiare tempo, scritto in parole semplici. E una persona che ti risponde, anche dopo il lancio.' },
       ],
       contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
@@ -133,7 +133,7 @@ export const depotText: Record<Language, DepotText> = {
       chapters: [
         { title: 'Number one in sales.', text: 'Today I’m a Business Developer for a big tech company in Barcelona: in my first quarter I beat my targets by more than 200% and ranked first in the whole team. Listening to an owner and finding the right fit is the same job I do with websites.' },
         { title: 'Events and marketing, always.', text: 'For more than ten years I’ve organised events and run marketing: parties of 500+ people, a treehouse that became a community, an art and music brand in 4 European cities. I know what it takes to get noticed and fill a room.' },
-        { title: 'Economics and consulting.', text: 'A degree in Economics, a master’s in Green Economy, then business consulting in Bologna: I saw up close how small businesses work and what they really need.' },
+        { title: 'My path.', text: 'Economics, consulting for small businesses, events and then digital: every step taught me something I now use in my clients’ websites.' },
         { title: 'What you get.', text: 'A website built to bring you customers and save you time, written in plain words. And a person who answers, even after launch.' },
       ],
       contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
@@ -184,7 +184,7 @@ export const depotText: Record<Language, DepotText> = {
       chapters: [
         { title: 'Número uno en ventas.', text: 'Hoy soy Business Developer para una big tech en Barcelona: en mi primer trimestre superé los objetivos en más de un 200% y quedé primero de todo el equipo. Escuchar a un dueño de negocio y darle la solución adecuada es lo mismo que hago con las webs.' },
         { title: 'Eventos y marketing, desde siempre.', text: 'Desde hace más de diez años organizo eventos y llevo el marketing: fiestas de más de 500 personas, una casa del árbol convertida en comunidad, una marca de arte y música en 4 ciudades europeas. Sé lo que hace falta para hacerse notar y llenar una sala.' },
-        { title: 'Economía y consultoría.', text: 'Grado en Economía, máster en Green Economy y luego consultor de empresas en Bolonia: vi de cerca cómo trabajan los pequeños negocios y qué necesitan de verdad.' },
+        { title: 'Mi recorrido.', text: 'Economía, consultoría para pequeños negocios, eventos y luego el digital: cada etapa me enseñó algo que hoy uso en las webs de mis clientes.' },
         { title: 'Lo que ganas tú.', text: 'Una web pensada para traerte clientes y ahorrarte tiempo, escrita con palabras sencillas. Y una persona que responde, también después del lanzamiento.' },
       ],
       contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
