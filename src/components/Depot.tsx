@@ -433,6 +433,7 @@ function Story(props: {
   const ui = CAROUSEL_UI[props.lang]
   const scroller = useRef<HTMLDivElement>(null)
   const [idx, setIdx] = useState(0)
+  const [atEnd, setAtEnd] = useState(false)
   const COPIES = 1
 
   // where the container mouth is: items fold back into it
@@ -453,12 +454,15 @@ function Story(props: {
       let best = 0, bestD = Infinity
       items().forEach((it, k) => {
         const r = it.getBoundingClientRect()
-        const t = Math.min(1, Math.max(0, (mouthBottom - r.top) / zone))
-        it.style.transform = t > 0 ? `perspective(700px) rotateX(${t * 62}deg) scale(${1 - t * 0.22})` : ''
-        it.style.opacity = String(Math.max(0, 1 - t * 1.15))
+        const t = Math.min(1, Math.max(0, (mouthBottom - r.top) / Math.max(zone, r.height * 0.9)))
+        const f = Math.max(0, (t - 0.35) / 0.65)
+        it.style.transform = f > 0 ? `perspective(900px) rotateX(${f * 50}deg) scale(${1 - f * 0.12})` : ''
+        it.style.opacity = String(Math.max(0, 1 - f * 1.4))
         const d = Math.abs(r.top + r.height / 2 - (mouthBottom + window.innerHeight) / 2)
         if (d < bestD) { bestD = d; best = k }
       })
+      const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 24
+      setAtEnd(prev => (prev === end ? prev : end))
       if (isProject) {
         const i = best % n
         if (i !== lastIdx) { lastIdx = i; setIdx(i); props.setDoors(slides[(i - 1 + n) % n].door, slides[(i + 1) % n].door) }
@@ -510,13 +514,10 @@ function Story(props: {
           ? Array.from({ length: COPIES }, (_, c) =>
               slides.map((sl, k) => (
                 <article className="vs-item" key={`${c}-${k}`} data-copy={k === 0 ? c : undefined} aria-hidden={c > 0}>
-                  <div className="vs-img"><Visual ch={sl} color={data!.color} lang={props.lang} /></div>
+                  <div className="vs-img"><Visual ch={sl} color={data!.color} lang={props.lang} crop={40} /></div>
                   <span className={`tag tag-${sl.tag}`}>{TAGS[props.lang][sl.tag]}</span>
                   <h3>{sl.title}</h3>
                   <p>{sl.text}</p>
-                  {sl.tag === 'result' && data && (
-                    <a className="visit big" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
-                  )}
                 </article>
               )),
             )
@@ -550,10 +551,15 @@ function Story(props: {
           )}
         <div style={{ height: isProject ? 8 : '45vh' }} aria-hidden="true" />
       </div>
-      <div className="vs-bar">
-        <span className="eb">{props.eyebrow}</span>
-        {isProject && <span className="cr-count">{idx + 1} {ui.of} {n}</span>}
-        {data?.site && <a className="vs-site" href={data.site.href} target="_blank" rel="noopener noreferrer">{data.site.label} ↗</a>}
+      <div className={`vs-bar${atEnd && data ? ' end' : ''}`}>
+        {atEnd && data ? (
+          <a className="visit" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
+        ) : (
+          <>
+            <span className="eb">{props.eyebrow}</span>
+            {isProject && <span className="cr-count">{idx + 1} {ui.of} {n}</span>}
+          </>
+        )}
         <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
       </div>
     </div>
@@ -577,12 +583,12 @@ function Brand({ story }: { story: ProjectStory }) {
   )
 }
 
-function Visual({ ch, color, lang }: { ch: Chapter; color: string; lang: 'it' | 'en' | 'es' }) {
-  if (ch.mock) return <Mock id={ch.mock} lang={lang} />
+function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lang: 'it' | 'en' | 'es'; crop?: number }) {
+  if (ch.mock) return <Mock id={ch.mock} lang={lang} crop={crop} />
   if (ch.img) return <img src={ch.img} alt={ch.title} draggable={false} />
   if (ch.tag === 'problem')
     return (
-      <Fit>
+      <Fit crop={crop}>
         <div className="vz vz-problem" style={{ ['--pc' as string]: color }}>
           <span className="vz-badge">23</span>
           {(ch.bubbles ?? []).map((b, k) => (
@@ -592,7 +598,7 @@ function Visual({ ch, color, lang }: { ch: Chapter; color: string; lang: 'it' | 
       </Fit>
     )
   return (
-    <Fit>
+    <Fit crop={crop}>
       <div className="vz vz-result" style={{ ['--pc' as string]: color }}>
         {(ch.checks ?? []).map(c => <div className="vz-check" key={c}><i>✓</i>{c}</div>)}
       </div>

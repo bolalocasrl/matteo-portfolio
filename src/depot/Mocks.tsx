@@ -7,7 +7,7 @@ import type { MockId } from './slides'
 const W = 480
 const H = 270
 
-export function Fit({ children }: { children: ReactNode }) {
+export function Fit({ children, crop = 0 }: { children: ReactNode; crop?: number }) {
   const box = useRef<HTMLDivElement>(null)
   const [s, setS] = useState(1)
   useLayoutEffect(() => {
@@ -15,11 +15,11 @@ export function Fit({ children }: { children: ReactNode }) {
     if (!el) return
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect()
-      if (r.width && r.height) setS(Math.min(r.width / W, r.height / H))
+      if (r.width && r.height) setS(Math.min(r.width / (W - 2 * crop), r.height / H))
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [crop])
   return (
     <div className="mk-fit" ref={box}>
       <div className="mk-stage" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${s})` }}>{children}</div>
@@ -150,7 +150,7 @@ function Phone({ children, x, y = 14, h = 242, tilt = 0, dark = false, bg }: { c
 }
 
 function Chip({ x, y, children, dark = false }: { x: number; y: number; children: ReactNode; dark?: boolean }) {
-  return <div className={`mk-chip${dark ? ' dark' : ''}`} style={{ left: x, top: y }}><i />{children}</div>
+  return <div className={`mk-chip${dark ? ' dark' : ''} ${x < 200 ? 'l' : 'r'}`} style={{ left: x, top: y }}><i />{children}</div>
 }
 
 // laptop + phone showing the real site
@@ -462,6 +462,6 @@ const MOCKS: Record<MockId, (w: Words) => ReactNode> = {
   ),
 }
 
-export function Mock({ id, lang }: { id: MockId; lang: Language }) {
-  return <Fit>{MOCKS[id](WORDS[lang])}</Fit>
+export function Mock({ id, lang, crop = 0 }: { id: MockId; lang: Language; crop?: number }) {
+  return <Fit crop={crop}>{MOCKS[id](WORDS[lang])}</Fit>
 }
