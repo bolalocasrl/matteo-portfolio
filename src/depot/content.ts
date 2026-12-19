@@ -15,7 +15,7 @@ export interface AboutCard {
   titleStart: string
   titleAccent: string
   body: string
-  chips: string[]
+  chapters: { title: string; text: string }[]
   contactTitle: string
   buttons: CardButton[]
 }
@@ -78,8 +78,15 @@ export const depotText: Record<Language, DepotText> = {
     about: {
       eyebrow: 'Chi sono & contatti',
       titleStart: 'Ciao, sono ', titleAccent: 'Matte.',
-      body: 'Vivo a Barcellona. Vengo dalla vendita: ascolto, spiego semplice e resto al tuo fianco anche dopo il lancio.',
-      chips: ['Siti', 'Landing page', 'Web app', 'CMS', 'Newsletter'],
+      body: 'Italiano, vivo a Barcellona. Costruisco siti e web app per attività locali: più di 13 progetti tra Italia e Spagna.',
+      chapters: [
+        { title: 'Ho iniziato organizzando feste.', text: 'A 18 anni ho fondato DICIOTTANGELUS: da 250 a oltre 500 persone in 10 edizioni. Grafiche, landing page e social li facevo io.' },
+        { title: 'La casetta sull’albero.', text: 'Dal 2015 sono co-fondatore della Wooden Tree House, vicino a Bologna. Il suo sito è uno dei container qui accanto.' },
+        { title: 'Economia e consulenza.', text: 'Laurea in Economia, poi consulente aziendale a Bologna: ho visto da vicino come lavorano le piccole imprese e cosa gli serve davvero.' },
+        { title: 'Le vendite, a Barcellona.', text: 'Dal 2023 lavoro nelle vendite B2B. Ogni giorno ascolto titolari e cerco la soluzione giusta: è lo stesso lavoro che faccio con i siti.' },
+        { title: 'Point of View.', text: 'Il mio brand di arte e musica, attivo in 4 città europee. Identità, sito e campagne li curo io.' },
+        { title: 'Cosa ci guadagni tu.', text: 'Un sito pensato per portarti clienti e farti risparmiare tempo, scritto in parole semplici. E una persona che ti risponde, anche dopo il lancio.' },
+      ],
       contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
@@ -124,8 +131,15 @@ export const depotText: Record<Language, DepotText> = {
     about: {
       eyebrow: 'About & contact',
       titleStart: "Hi, I'm ", titleAccent: 'Matte.',
-      body: 'I live in Barcelona. I come from sales: I listen, explain things simply and stay by your side after launch.',
-      chips: ['Websites', 'Landing pages', 'Web apps', 'CMS', 'Newsletters'],
+      body: 'Italian, living in Barcelona. I build websites and web apps for local businesses: 13+ projects across Italy and Spain.',
+      chapters: [
+        { title: 'I started by throwing parties.', text: 'At 18 I founded DICIOTTANGELUS: from 250 to 500+ people over 10 editions. Graphics, landing pages and social media were all mine.' },
+        { title: 'The treehouse.', text: 'Since 2015 I’ve co-run the Wooden Tree House near Bologna. Its website is one of the containers right here.' },
+        { title: 'Economics and consulting.', text: 'A degree in Economics, then business consulting in Bologna: I saw up close how small businesses work and what they really need.' },
+        { title: 'Sales, in Barcelona.', text: 'Since 2023 I’ve worked in B2B sales. Every day I listen to business owners and look for the right fit: the same job I do with websites.' },
+        { title: 'Point of View.', text: 'My art and music brand, active in 4 European cities. Identity, website and campaigns are all mine.' },
+        { title: 'What you get.', text: 'A website built to bring you customers and save you time, written in plain words. And a person who answers, even after launch.' },
+      ],
       contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
@@ -170,8 +184,15 @@ export const depotText: Record<Language, DepotText> = {
     about: {
       eyebrow: 'Sobre mí y contacto',
       titleStart: 'Hola, soy ', titleAccent: 'Matte.',
-      body: 'Vivo en Barcelona. Vengo de las ventas: escucho, explico las cosas fácil y sigo a tu lado después del lanzamiento.',
-      chips: ['Webs', 'Landing pages', 'Web apps', 'CMS', 'Newsletter'],
+      body: 'Italiano, vivo en Barcelona. Creo webs y web apps para negocios locales: más de 13 proyectos entre Italia y España.',
+      chapters: [
+        { title: 'Empecé organizando fiestas.', text: 'A los 18 fundé DICIOTTANGELUS: de 250 a más de 500 personas en 10 ediciones. Diseño, landing pages y redes los hacía yo.' },
+        { title: 'La casa del árbol.', text: 'Desde 2015 soy cofundador de la Wooden Tree House, cerca de Bolonia. Su web es uno de los contenedores de aquí al lado.' },
+        { title: 'Economía y consultoría.', text: 'Grado en Economía y luego consultor de empresas en Bolonia: vi de cerca cómo trabajan los pequeños negocios y qué necesitan de verdad.' },
+        { title: 'Las ventas, en Barcelona.', text: 'Desde 2023 trabajo en ventas B2B. Cada día escucho a dueños de negocio y busco la solución adecuada: es lo mismo que hago con las webs.' },
+        { title: 'Point of View.', text: 'Mi marca de arte y música, activa en 4 ciudades europeas. Identidad, web y campañas las llevo yo.' },
+        { title: 'Lo que ganas tú.', text: 'Una web pensada para traerte clientes y ahorrarte tiempo, escrita con palabras sencillas. Y una persona que responde, también después del lanzamiento.' },
+      ],
       contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },

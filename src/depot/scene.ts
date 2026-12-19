@@ -25,8 +25,8 @@ interface Spec {
 // Pile, in the 1440 × 900 design frame
 const SPECS: Spec[] = [
   { id: 'semmi', size: 'std', color: '#B5412F', ink: '#FFFFFF', pos: [352, 575, 34], rot: [0.22, -0.52, 0.27] },
-  { id: 'klienta', size: 'hero', color: '#1F7A4A', ink: '#FFFFFF', pos: [676, 620, 0], rot: [0.14, 0.06, 0] },
-  { id: 'about', size: 'about', color: '#7621B0', ink: '#FFFFFF', pos: [560, 492, -6], rot: [0.16, 0.2, 0] },
+  { id: 'about', size: 'hero', color: '#7621B0', ink: '#FFFFFF', pos: [676, 620, 0], rot: [0.14, 0.06, 0] },
+  { id: 'klienta', size: 'about', color: '#1F7A4A', ink: '#FFFFFF', pos: [560, 492, -6], rot: [0.16, 0.2, 0] },
   { id: 'sciaram33', size: 'std', color: '#8C3B3B', ink: '#FFFFFF', pos: [792, 474, -40], rot: [0.24, -0.2, -0.4] },
   { id: 'wth', size: 'std', color: '#6E4B2E', ink: '#FFFFFF', pos: [1000, 592, 28], rot: [0.22, -0.4, -0.4] },
   { id: 'nicole', size: 'std', color: '#2E6B5E', ink: '#FFFFFF', pos: [1196, 616, 120], rot: [0.2, -0.28, -0.32] },
@@ -35,8 +35,8 @@ const SPECS: Spec[] = [
 
 // Who drops when a support is lifted
 const DEPENDENTS: Partial<Record<ContainerId, { id: ContainerId; dy: number; rz?: number; rx?: number }[]>> = {
-  klienta: [
-    { id: 'about', dy: 194 },
+  about: [
+    { id: 'klienta', dy: 194 },
     { id: 'sciaram33', dy: 126, rz: 0.3, rx: -0.05 },
   ],
 }
@@ -581,10 +581,10 @@ export function createDepot(opts: DepotOptions): Depot {
   // ---------- Phones: containers float up like bubbles as you scroll ----------
 
   // rows of the floating grid (screen space)
-  const FLOAT_ROWS: ContainerId[][] = [['klienta'], ['sciaram33', 'wth'], ['semmi', 'nicole'], ['ponte', 'about']]
+  const FLOAT_ROWS: ContainerId[][] = [['about'], ['klienta', 'sciaram33'], ['wth', 'semmi'], ['nicole', 'ponte']]
   const FLOAT_TILT: Record<ContainerId, [number, number, number]> = {
-    klienta: [0.1, -0.18, 0.03], sciaram33: [0.12, 0.32, -0.06], wth: [0.12, -0.32, 0.05],
-    semmi: [0.12, 0.3, 0.05], nicole: [0.12, -0.3, -0.05], ponte: [0.12, 0.28, -0.04], about: [0.12, -0.28, 0.06],
+    about: [0.1, -0.18, 0.03], klienta: [0.12, 0.32, -0.06], sciaram33: [0.12, -0.32, 0.05],
+    wth: [0.12, 0.3, 0.05], semmi: [0.12, -0.3, -0.05], nicole: [0.12, 0.28, -0.04], ponte: [0.12, -0.28, 0.06],
   }
   let scrollP = 0
   let openK = 0 // phones: the other containers sink back to the pile while one is open

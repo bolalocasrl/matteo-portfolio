@@ -261,12 +261,19 @@ function About(props: { lang: 'it' | 'en' | 'es'; closeLabel: string; onClose: (
         <span className="eb">{a.eyebrow}</span>
         <button className="cr-x" onClick={props.onClose} aria-label={props.closeLabel}>×</button>
       </div>
-      <div className="ab-body" data-fit>
-        <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
-        <div className="ab-text">
+      <div className="ab-body">
+        <div className="ab-side">
+          <img className="ab-photo" src="/matte.webp" alt="Matteo D'Angelo" />
           <h2>{a.titleStart}<em>{a.titleAccent}</em></h2>
-          <p>{a.body}</p>
-          <div className="chips">{a.chips.map(ch => <span key={ch}>{ch}</span>)}</div>
+        </div>
+        <div className="ab-scroll">
+          <p className="ab-lead">{a.body}</p>
+          {a.chapters.map(ch => (
+            <section key={ch.title}>
+              <h4>{ch.title}</h4>
+              <p>{ch.text}</p>
+            </section>
+          ))}
         </div>
       </div>
       <div className="ab-contact">
@@ -478,6 +485,10 @@ function Story(props: {
 
   return (
     <div className={`vs${props.show ? ' show' : ''}`} style={{ top: mouthTop }} role="dialog" aria-label={props.eyebrow}>
+      <div className="vs-head" style={{ height: Math.max(40, mouthBottom - mouthTop) }} aria-hidden="true">
+        <span>{props.eyebrow.split(' · ').slice(1).join(' · ') || 'Matteo D’Angelo'}</span>
+        <strong>{props.eyebrow.split(' · ')[0]}</strong>
+      </div>
       <div className="vs-scroll" ref={scroller}>
         <div style={{ height: Math.max(40, mouthBottom - mouthTop) + 8 }} aria-hidden="true" />
         {isProject
@@ -497,9 +508,13 @@ function Story(props: {
                 <h3>{a.titleStart}<em>{a.titleAccent}</em></h3>
                 <p>{a.body}</p>
               </article>
-              <article className="vs-item">
-                <div className="chips">{a.chips.map(ch => <span key={ch}>{ch}</span>)}</div>
-              </article>
+              {a.chapters.map((ch, k) => (
+                <article className="vs-item vs-chapter" key={ch.title}>
+                  <span className="vs-num">{String(k + 1).padStart(2, '0')}</span>
+                  <h3>{ch.title}</h3>
+                  <p>{ch.text}</p>
+                </article>
+              ))}
               <article className="vs-item vs-contact">
                 <p className="strong">{a.contactTitle}</p>
                 <div className="btns">

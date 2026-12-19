@@ -341,3 +341,35 @@ html.ready .rv { opacity: 1; }
 .vs-bar .eb { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .2em; color: rgba(255,255,255,.75); }
 .vs-site { font-weight: 800; font-size: 13px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+
+/* about: side + scrolling story (desktop) */
+.depot-card.ab .ab-body { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); align-items: stretch; overflow: hidden; }
+.ab-side { display: flex; flex-direction: column; justify-content: center; gap: calc(12px * var(--c, 1)); min-height: 0; }
+.ab-side .ab-photo { height: auto; width: min(100%, calc(104px * var(--c, 1))); max-height: none; flex: none; }
+.ab-side h2 { margin: 0; }
+.ab-scroll {
+  overflow-y: auto; min-height: 0; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent); mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  padding-bottom: 24px;
+}
+.ab-scroll .ab-lead { font-weight: 700; color: #fff; margin: 0 0 14px; }
+.ab-scroll section { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.ab-scroll h4 { margin: 0 0 4px; font-weight: 800; font-size: max(14px, calc(17px * var(--c, 1))); letter-spacing: -0.02em; color: #fff; }
+.ab-scroll p { margin: 0; }
+
+/* phones: title painted inside the container */
+.vs-head {
+  position: absolute; top: 0; left: 14vw; right: 14vw; z-index: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  pointer-events: none;
+}
+.vs-head strong {
+  font-family: 'Archivo X', 'Archivo', sans-serif; font-weight: 900; font-stretch: 125%;
+  font-size: clamp(18px, 6.4vw, 30px); line-height: 1; text-transform: uppercase; color: #fff; letter-spacing: -0.01em;
+}
+.vs-head span { font-weight: 800; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.vs-scroll { z-index: 1; }
+.vs-chapter .vs-num {
+  display: inline-block; margin-bottom: 8px; font-weight: 800; font-size: 12px; letter-spacing: .2em;
+  background: linear-gradient(110deg, #E15BFF, #FF9D5C); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
