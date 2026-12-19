@@ -54,7 +54,7 @@ export const depotText: Record<Language, DepotText> = {
     openPrefix: 'Apri',
     close: 'Chiudi',
     labels: {
-      klienta: { title: ['APP', 'PRENOTAZIONI'], sub: 'Klienta' },
+      klienta: { title: ['APP PER', 'PRENOTARE'], sub: 'Klienta' },
       sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33 · Sicilia' },
       wth: { title: ['CASA', "SULL'ALBERO"], sub: 'Wooden Tree House · Bologna' },
       semmi: { title: ['MACELLERIA'], sub: 'Da Semmi · Bologna' },
