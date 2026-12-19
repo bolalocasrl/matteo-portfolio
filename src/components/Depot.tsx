@@ -299,25 +299,31 @@ function Carousel(props: {
   useEffect(() => {
     const el = viewRef.current?.closest('.depot-card') as HTMLElement | null
     if (!el) return
+    // One slide per gesture. A new gesture starts only after a pause in the wheel events,
+    // so the trackpad's momentum (a long tail of small events) can't flip through all slides.
     let acc = 0
     let locked = false
-    let idle = 0
+    let lastEvt = 0
+    let lastFire = 0
     const onWheel = (e: WheelEvent) => {
       const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
       if (Math.abs(dx) <= Math.abs(e.deltaY) && !e.shiftKey) return // vertical: leave it alone
       e.preventDefault() // also stops the browser "back" swipe
-      clearTimeout(idle)
-      idle = window.setTimeout(() => { acc = 0; locked = false }, 220)
+      const now = performance.now()
+      if (now - lastEvt > 250) acc = 0
+      if (locked && now - lastFire > 900 && now - lastEvt > 350) locked = false
+      lastEvt = now
       if (locked) return
       acc += dx
-      if (Math.abs(acc) > 50) {
+      if (Math.abs(acc) > 60) {
         locked = true
+        lastFire = now
         goRef.current(acc > 0 ? 1 : -1)
         acc = 0
       }
     }
     el.addEventListener('wheel', onWheel, { passive: false })
-    return () => { el.removeEventListener('wheel', onWheel); clearTimeout(idle) }
+    return () => el.removeEventListener('wheel', onWheel)
   }, [])
   const goRef = useRef<(d: number) => void>(() => {})
   goRef.current = d => go(i + d)
