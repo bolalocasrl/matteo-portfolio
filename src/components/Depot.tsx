@@ -191,6 +191,7 @@ export default function Depot() {
         <ul className="depot-points rv" aria-hidden={scrollP > 0.3}>
           {text.mobile.points.map(pt => <li key={pt}>{pt}</li>)}
         </ul>
+        <p className="depot-hint"><span>{text.mobile.scroll}</span></p>
       </div>
       <div className="depot-pill rv" style={{ opacity: openId ? 0 : undefined }}>
         <span className="pill-desk">{text.pill}</span>

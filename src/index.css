@@ -654,3 +654,14 @@ html.ready .rv { opacity: 1; }
 }
 .vs-ic.primary { border: 0; background: linear-gradient(123deg, #B600A8 0%, #7621B0 60%, #BE4C00 100%); }
 .vs-bar.end .cr-x { width: 48px; height: 48px; font-size: 22px; }
+.depot-hint { display: none; }
+@media (orientation: portrait) {
+  .depot-pill { display: none; }
+  .depot-hint {
+    display: block; margin: 44px 0 0; font-weight: 800; font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(255,255,255,.75); opacity: calc(1 - var(--p, 0) * 5);
+  }
+  .depot-hint span { display: inline-block; animation: hint-float 2.4s ease-in-out infinite; }
+}
+@keyframes hint-float { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .depot-hint span { animation: none; } }
