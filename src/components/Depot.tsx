@@ -294,6 +294,34 @@ function Carousel(props: {
     return () => props.bindDoors(null)
   })
 
+  // Trackpad / mouse horizontal swipe: one slide per gesture
+  const viewRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = viewRef.current?.closest('.depot-card') as HTMLElement | null
+    if (!el) return
+    let acc = 0
+    let locked = false
+    let idle = 0
+    const onWheel = (e: WheelEvent) => {
+      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
+      if (Math.abs(dx) <= Math.abs(e.deltaY) && !e.shiftKey) return // vertical: leave it alone
+      e.preventDefault() // also stops the browser "back" swipe
+      clearTimeout(idle)
+      idle = window.setTimeout(() => { acc = 0; locked = false }, 220)
+      if (locked) return
+      acc += dx
+      if (Math.abs(acc) > 50) {
+        locked = true
+        goRef.current(acc > 0 ? 1 : -1)
+        acc = 0
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => { el.removeEventListener('wheel', onWheel); clearTimeout(idle) }
+  }, [])
+  const goRef = useRef<(d: number) => void>(() => {})
+  goRef.current = d => go(i + d)
+
   // Arrow keys while the container is open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -314,6 +342,7 @@ function Carousel(props: {
 
       <div
         className="cr-view"
+        ref={viewRef}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
         onPointerDown={e => { startX.current = e.clientX }}
