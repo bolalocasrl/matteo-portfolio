@@ -455,9 +455,9 @@ function Story(props: {
       items().forEach((it, k) => {
         const r = it.getBoundingClientRect()
         const t = Math.min(1, Math.max(0, (mouthBottom - r.top) / Math.max(zone, r.height * 0.9)))
-        const f = Math.max(0, (t - 0.35) / 0.65)
+        const f = Math.max(0, (t - 0.25) / 0.75)
         it.style.transform = f > 0 ? `perspective(900px) rotateX(${f * 50}deg) scale(${1 - f * 0.12})` : ''
-        it.style.opacity = String(Math.max(0, 1 - f * 1.4))
+        it.style.opacity = String(Math.max(0, 1 - f * 2.2))
         const d = Math.abs(r.top + r.height / 2 - (mouthBottom + window.innerHeight) / 2)
         if (d < bestD) { bestD = d; best = k }
       })

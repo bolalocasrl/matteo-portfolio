@@ -153,19 +153,16 @@ function Chip({ x, y, children, dark = false }: { x: number; y: number; children
   return <div className={`mk-chip${dark ? ' dark' : ''} ${x < 200 ? 'l' : 'r'}`} style={{ left: x, top: y }}><i />{children}</div>
 }
 
-// laptop + phone showing the real site
+// one big browser window showing the real site (readable also on phones)
 function Devices({ img, url, bg, chips }: { img: string; url: string; bg: string; chips: [string, string] }) {
   return (
     <div className="mk" style={{ background: bg }}>
-      <div className="mk-laptop">
+      <div className="mk-browser">
         <div className="mk-bar"><i /><i /><i /><span>{url}</span></div>
         <div className="mk-shot" style={{ backgroundImage: `url(${img})` }} />
       </div>
-      <Phone x={350} y={56} h={200} dark>
-        <div className="mk-shot" style={{ backgroundImage: `url(${img})`, backgroundPosition: '50% 30%' }} />
-      </Phone>
-      <Chip x={20} y={226}>{chips[0]}</Chip>
-      <Chip x={160} y={236} dark>{chips[1]}</Chip>
+      <Chip x={60} y={222}>{chips[0]}</Chip>
+      <Chip x={300} y={222} dark>{chips[1]}</Chip>
     </div>
   )
 }
