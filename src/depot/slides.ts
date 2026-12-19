@@ -202,6 +202,10 @@ const SITE_LABEL: Record<Language, string> = { it: 'Il sito', en: 'Live site', e
 export type MockId =
   | 'kl-brand' | 'kl-book' | 'kl-roll' | 'kl-remind'
   | 'wth-home' | 'wth-rooms' | 'wth-party' | 'wth-shop'
+  | 's33-site' | 's33-book' | 's33-pack' | 's33-day'
+  | 'semmi-site' | 'semmi-hours' | 'semmi-order' | 'semmi-mail'
+  | 'nicole-site' | 'nicole-services' | 'nicole-method' | 'nicole-contact'
+  | 'ponte-site' | 'ponte-day' | 'ponte-menu' | 'ponte-reviews'
 
 export interface Chapter {
   tag: 'problem' | 'solution' | 'result'
@@ -238,10 +242,10 @@ const META: Record<ProjectId, Meta> = {
 const SOLUTION: Record<ProjectId, { i: number; mock?: MockId }[]> = {
   klienta: [{ i: 1, mock: 'kl-brand' }, { i: 2, mock: 'kl-book' }, { i: 3, mock: 'kl-roll' }, { i: 4, mock: 'kl-remind' }],
   wth: [{ i: 0, mock: 'wth-home' }, { i: 1, mock: 'wth-rooms' }, { i: 5, mock: 'wth-party' }, { i: 6, mock: 'wth-shop' }],
-  sciaram33: [{ i: 0 }, { i: 2 }, { i: 3 }, { i: 4 }],
-  semmi: [{ i: 0 }, { i: 1 }, { i: 2 }, { i: 4 }],
-  nicole: [{ i: 0 }, { i: 2 }, { i: 3 }, { i: 4 }],
-  ponte: [{ i: 0 }, { i: 1 }, { i: 2 }, { i: 4 }],
+  sciaram33: [{ i: 0, mock: 's33-site' }, { i: 2, mock: 's33-book' }, { i: 3, mock: 's33-pack' }, { i: 4, mock: 's33-day' }],
+  semmi: [{ i: 0, mock: 'semmi-site' }, { i: 1, mock: 'semmi-hours' }, { i: 2, mock: 'semmi-order' }, { i: 4, mock: 'semmi-mail' }],
+  nicole: [{ i: 0, mock: 'nicole-site' }, { i: 2, mock: 'nicole-services' }, { i: 3, mock: 'nicole-method' }, { i: 4, mock: 'nicole-contact' }],
+  ponte: [{ i: 0, mock: 'ponte-site' }, { i: 1, mock: 'ponte-day' }, { i: 2, mock: 'ponte-menu' }, { i: 4, mock: 'ponte-reviews' }],
 }
 
 type Frame = {
@@ -406,6 +410,8 @@ export function getStory(lang: Language, id: ProjectId): ProjectStory {
   ]
   return { name: m.name, category: f.category, color: m.color, logo: m.logo, monogram: m.monogram, site: { label: SITE_LABEL[lang], href: SITES[id] }, chapters }
 }
+
+export const VISIT: Record<Language, string> = { it: 'Visita il sito', en: 'Visit the site', es: 'Visita la web' }
 
 export const TAGS: Record<Language, Record<Chapter['tag'], string>> = {
   it: { problem: 'Il problema', solution: 'La soluzione', result: 'Il risultato' },

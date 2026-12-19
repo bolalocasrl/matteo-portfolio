@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
 import { depotText, CONTAINER_ORDER } from '../depot/content'
-import { getStory, CAROUSEL_UI, TAGS, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
+import { getStory, CAROUSEL_UI, TAGS, VISIT, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
 import { Mock, Fit } from '../depot/Mocks'
 import { openCalendly } from './CalendlyButton'
 
@@ -325,8 +325,8 @@ function Carousel(props: {
   const startX = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!playing) return
-    const t = setTimeout(() => setI(v => (v + 1) % n), AUTOPLAY_MS)
+    if (!playing || i >= n - 1) return
+    const t = setTimeout(() => setI(v => Math.min(v + 1, n - 1)), AUTOPLAY_MS)
     return () => clearTimeout(t)
   }, [i, playing, n])
 
@@ -374,11 +374,14 @@ function Carousel(props: {
         <div className="cr-track" style={{ transform: `translateX(${-i * 100}%)` }}>
           {slides.map((sl, k) => (
             <figure className="cr-slide" key={k} aria-hidden={k !== i} data-fit>
-              <div className="cr-img"><Visual ch={sl} color={story.color} /></div>
+              <div className="cr-img"><Visual ch={sl} color={story.color} lang={props.lang} /></div>
               <figcaption>
                 <span className={`tag tag-${sl.tag}`}>{TAGS[props.lang][sl.tag]}</span>
                 <h3>{sl.title}</h3>
                 <p>{sl.text}</p>
+                {sl.tag === 'result' && (
+                  <a className="visit" href={site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
+                )}
               </figcaption>
             </figure>
           ))}
@@ -430,7 +433,7 @@ function Story(props: {
   const ui = CAROUSEL_UI[props.lang]
   const scroller = useRef<HTMLDivElement>(null)
   const [idx, setIdx] = useState(0)
-  const COPIES = isProject ? 3 : 1
+  const COPIES = 1
 
   // where the container mouth is: items fold back into it
   const mouthTop = props.rect.top
@@ -446,14 +449,6 @@ function Story(props: {
 
     const paint = () => {
       // infinite loop: jump back one copy when the second copy is passed
-      if (isProject) {
-        const first = el.querySelector<HTMLElement>('[data-copy="1"]')
-        const start = el.querySelector<HTMLElement>('[data-copy="0"]')
-        if (first && start) {
-          const oneH = first.offsetTop - start.offsetTop
-          if (el.scrollTop >= start.offsetTop + 2 * oneH) el.scrollTop -= oneH
-        }
-      }
       const zone = Math.max(60, mouthBottom - mouthTop)
       let best = 0, bestD = Infinity
       items().forEach((it, k) => {
@@ -470,7 +465,10 @@ function Story(props: {
       }
     }
     const tick = () => {
-      if (auto) el.scrollTop += 0.6
+      if (auto) {
+        el.scrollTop += 0.6
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) auto = false
+      }
       paint()
       raf = requestAnimationFrame(tick)
     }
@@ -512,10 +510,13 @@ function Story(props: {
           ? Array.from({ length: COPIES }, (_, c) =>
               slides.map((sl, k) => (
                 <article className="vs-item" key={`${c}-${k}`} data-copy={k === 0 ? c : undefined} aria-hidden={c > 0}>
-                  <div className="vs-img"><Visual ch={sl} color={data!.color} /></div>
+                  <div className="vs-img"><Visual ch={sl} color={data!.color} lang={props.lang} /></div>
                   <span className={`tag tag-${sl.tag}`}>{TAGS[props.lang][sl.tag]}</span>
                   <h3>{sl.title}</h3>
                   <p>{sl.text}</p>
+                  {sl.tag === 'result' && data && (
+                    <a className="visit big" href={data.site.href} target="_blank" rel="noopener noreferrer">{VISIT[props.lang]} ↗</a>
+                  )}
                 </article>
               )),
             )
@@ -547,7 +548,7 @@ function Story(props: {
               </article>
             </>
           )}
-        <div style={{ height: isProject ? 0 : '45vh' }} aria-hidden="true" />
+        <div style={{ height: isProject ? 8 : '45vh' }} aria-hidden="true" />
       </div>
       <div className="vs-bar">
         <span className="eb">{props.eyebrow}</span>
@@ -576,8 +577,8 @@ function Brand({ story }: { story: ProjectStory }) {
   )
 }
 
-function Visual({ ch, color }: { ch: Chapter; color: string }) {
-  if (ch.mock) return <Mock id={ch.mock} />
+function Visual({ ch, color, lang }: { ch: Chapter; color: string; lang: 'it' | 'en' | 'es' }) {
+  if (ch.mock) return <Mock id={ch.mock} lang={lang} />
   if (ch.img) return <img src={ch.img} alt={ch.title} draggable={false} />
   if (ch.tag === 'problem')
     return (
