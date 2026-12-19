@@ -665,4 +665,3 @@ html.ready .rv { opacity: 1; }
 }
 @keyframes hint-float { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .depot-hint span { animation: none; } }
-.depot-card.cr { overscroll-behavior-x: none; }
