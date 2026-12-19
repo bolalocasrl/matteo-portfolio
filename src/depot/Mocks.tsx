@@ -161,8 +161,8 @@ function Devices({ img, url, bg, chips }: { img: string; url: string; bg: string
         <div className="mk-bar"><i /><i /><i /><span>{url}</span></div>
         <div className="mk-shot" style={{ backgroundImage: `url(${img})` }} />
       </div>
-      <Chip x={60} y={222}>{chips[0]}</Chip>
-      <Chip x={300} y={222} dark>{chips[1]}</Chip>
+      <Chip x={60} y={200}>{chips[0]}</Chip>
+      <Chip x={60} y={232} dark>{chips[1]}</Chip>
     </div>
   )
 }
@@ -286,7 +286,7 @@ const MOCKS: Record<MockId, (w: Words) => ReactNode> = {
         ))}
       </div>
       <Chip x={24} y={226}>{w.cPrint}</Chip>
-      <Chip x={250} y={226} dark>{w.cOpen}</Chip>
+      <Chip x={310} y={226} dark>{w.cOpen}</Chip>
     </div>
   ),
 
@@ -454,7 +454,7 @@ const MOCKS: Record<MockId, (w: Words) => ReactNode> = {
       <div className="mk-revs">
         {w.reviews.map(([q, a]) => <div key={q}><span className="stars">★★★★★</span><p>{q}</p><small>{a}</small></div>)}
       </div>
-      <Chip x={150} y={232} dark>{w.cTrust}</Chip>
+      <Chip x={100} y={232} dark>{w.cTrust}</Chip>
     </div>
   ),
 }

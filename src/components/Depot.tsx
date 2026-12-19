@@ -134,16 +134,16 @@ export default function Depot() {
     }
   })
   const sheetTop = card
-    ? Math.max(8, Math.min(card.rect.top + card.rect.height + 12, window.innerHeight - sheetH - 10))
+    ? Math.max(window.innerHeight < 500 ? 54 : 8, Math.min(card.rect.top + card.rect.height + 12, window.innerHeight - sheetH - 10))
     : 0
-  const sheetW = Math.min(window.innerWidth * 0.92, 640)
+  const sheetW = Math.min(window.innerWidth * 0.92, window.innerHeight < 500 ? 780 : 640)
 
   const toggle = (id: ContainerId) => depot.current?.request(id)
 
   const cardStyle: React.CSSProperties = !card
     ? {}
     : sheet
-      ? { left: (window.innerWidth - sheetW) / 2, width: sheetW, top: sheetTop, ['--c' as string]: 0.85 }
+      ? { left: (window.innerWidth - sheetW) / 2, width: sheetW, top: sheetTop, maxHeight: window.innerHeight - (window.innerHeight < 500 ? 62 : 16), overflowY: 'auto', ['--c' as string]: 0.85 }
       : { left: card.rect.left, top: card.rect.top, width: card.rect.width, height: card.rect.height, ['--c' as string]: c }
 
   // Esc closes whatever is open
@@ -503,7 +503,7 @@ function Story(props: {
 
 function BrandMark({ story }: { story: ProjectStory }) {
   return story.logo
-    ? <span className="brand-mark" style={{ background: story.color }}><img src={story.logo} alt="" /></span>
+    ? <span className="brand-mark" style={{ background: story.markBg ?? story.color }}><img src={story.logo} alt="" /></span>
     : <span className="brand-mark mono" style={{ background: '#fff', color: story.color }}>{story.monogram}</span>
 }
 
@@ -551,7 +551,7 @@ function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lan
         <div className="vz vz-problem" style={{ ['--pc' as string]: color }}>
           <span className="vz-badge">23</span>
           {(ch.bubbles ?? []).map((b, k) => (
-            <div className="vz-bubble" key={b} style={{ left: 60 + k * 70, top: 40 + k * 66 }}>{b}<small>23:{40 + k * 3}</small></div>
+            <div className="vz-bubble" key={b} style={{ left: 64 + k * 48, top: 40 + k * 66 }}>{b}<small>23:{40 + k * 3}</small></div>
           ))}
         </div>
       </Fit>

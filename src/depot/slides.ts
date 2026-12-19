@@ -230,16 +230,17 @@ export interface ProjectStory {
   color: string
   logo?: string
   monogram?: string
+  markBg?: string
   site?: { label: string; href: string }
   chapters: Chapter[]
 }
 
-type Meta = { name: string; color: string; logo?: string; monogram?: string }
+type Meta = { name: string; color: string; logo?: string; monogram?: string; markBg?: string }
 const META: Record<ProjectId, Meta> = {
   klienta: { name: 'Klienta', color: '#1F7A4A', logo: '/logos/klienta.png' },
   sciaram33: { name: 'Sciaram33', color: '#8C3B3B', logo: '/logos/sciaram33.png' },
   wth: { name: 'Wooden Tree House', color: '#6E4B2E', logo: '/logos/wth.png' },
-  semmi: { name: 'Da Semmi', color: '#B5412F', logo: '/logos/semmi.png' },
+  semmi: { name: 'Da Semmi', color: '#B5412F', logo: '/logos/semmi.png', markBg: '#FFFFFF' },
   nicole: { name: 'Nicole Belentani', color: '#2E6B5E', monogram: 'NB' },
   ponte: { name: 'Il Ponte', color: '#D9A23A', logo: '/logos/ponte.png' },
 }
@@ -414,7 +415,7 @@ export function getStory(lang: Language, id: ProjectId): ProjectStory {
     }),
     { tag: 'result', title: f.result[0], text: f.result[1], checks: f.checks, door: imgs[imgs.length - 1] },
   ]
-  return { name: m.name, category: f.category, color: m.color, logo: m.logo, monogram: m.monogram, site: { label: SITE_LABEL[lang], href: SITES[id] }, chapters }
+  return { name: m.name, category: f.category, color: m.color, logo: m.logo, monogram: m.monogram, markBg: m.markBg, site: { label: SITE_LABEL[lang], href: SITES[id] }, chapters }
 }
 
 export const VISIT: Record<Language, string> = { it: 'Visita il sito', en: 'Visit the site', es: 'Visita la web' }
