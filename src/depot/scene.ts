@@ -538,6 +538,8 @@ export function createDepot(opts: DepotOptions): Depot {
 
     const railScreen = Math.max(73 * k, 73 * n)
     railY = -(railScreen - ty) / k
+    // phones: the giant word sits at the top, behind the crane
+    if (!landscape) wordEl.style.bottom = `${vh - railScreen - 10 - cap - ((fs - (fA + fD)) / 2 + fD)}px`
     const root = document.documentElement.style
     root.setProperty('--k', String(k))
     root.setProperty('--n', String(n))
