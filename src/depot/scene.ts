@@ -116,12 +116,14 @@ export function createDepot(opts: DepotOptions): Depot {
   const { canvas, wordEl } = opts
   const reduced = opts.reducedMotion
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  // Phones: lighter rendering (fewer pixels, cheaper shadows), same look
+  const lowPower = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower || window.devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.5 : 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NoToneMapping
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(20, 1, 1, 10000)
@@ -130,7 +132,7 @@ export function createDepot(opts: DepotOptions): Depot {
   const hemi = new THREE.HemisphereLight('#ffffff', '#3a3340', 0.22)
   const key = new THREE.DirectionalLight('#fffaf4', 0.78)
   key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048)
   key.shadow.radius = 6
   key.shadow.bias = -0.0006
   key.shadow.normalBias = 0.6

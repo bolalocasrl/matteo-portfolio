@@ -86,12 +86,14 @@ export default function Depot() {
   }, [lang])
 
   // Phones: scrolling lifts the containers off the pile
-  const [scrollP, setScrollP] = useState(0)
+  // only the 3D scene and a CSS variable follow the scroll: no React re-render per frame
+  const [pastIntro, setPastIntro] = useState(false)
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
       const p = max > 0 ? window.scrollY / max : 0
-      setScrollP(p)
+      rootRef.current?.style.setProperty('--p', String(p))
+      setPastIntro(p > 0.3)
       depot.current?.setScroll(p)
     }
     onScroll()
@@ -154,7 +156,7 @@ export default function Depot() {
 
   return (
     <>
-    <main className="depot" ref={rootRef} style={{ ['--p' as string]: scrollP }}>
+    <main className="depot" ref={rootRef}>
       <h1 className="sr-only">{text.tagline.join('')}</h1>
 
       <div className="depot-word rv" aria-hidden="true">
@@ -188,7 +190,7 @@ export default function Depot() {
         <p className="depot-tagline rv">
           {text.tagline[0]}<em>{text.tagline[1]}</em>{text.tagline[2]}
         </p>
-        <ul className="depot-points rv" aria-hidden={scrollP > 0.3}>
+        <ul className="depot-points rv" aria-hidden={pastIntro}>
           {text.mobile.points.map(pt => <li key={pt}>{pt}</li>)}
         </ul>
         <p className="depot-hint"><span>{text.mobile.scroll}</span></p>
@@ -417,12 +419,14 @@ function Story(props: {
         if (i !== lastIdx) { lastIdx = i; setIdx(i); props.setDoors(slides[(i - 1 + n) % n].door, slides[(i + 1) % n].door) }
       }
     }
+    let lastTop = -1
     const tick = () => {
       if (auto) {
         el.scrollTop += 0.6
         if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) auto = false
       }
-      paint()
+      // repaint the fold only when the story actually moved
+      if (el.scrollTop !== lastTop) { lastTop = el.scrollTop; paint() }
       raf = requestAnimationFrame(tick)
     }
     const stop = () => { auto = false }
