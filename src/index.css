@@ -617,8 +617,10 @@ html.ready .rv { opacity: 1; }
 .vs-head strong { font-size: clamp(14px, 4.6vw, 24px); line-height: 1.05; white-space: normal; max-width: 100%; }
 
 /* about visuals */
-.vz-photo { display: grid; place-items: center; background: radial-gradient(90% 100% at 50% 0%, color-mix(in srgb, var(--pc) 75%, #10131a) 0%, #10131a 80%); }
-.vz-photo img { width: 210px; height: 210px; border-radius: 999px; object-fit: cover; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.vz-photo { display: grid; place-items: center; position: relative; overflow: hidden; background: #10131a; width: 100%; height: 100%; min-height: 220px; border-radius: inherit; }
+.vz-photo::before { content: ''; position: absolute; inset: -12px; background: url('/barcelona.webp') center / cover no-repeat; filter: blur(3px) saturate(1.05); }
+.vz-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,19,26,.15) 0%, rgba(16,19,26,.45) 100%); }
+.vz-photo img { position: relative; z-index: 1; width: clamp(110px, 34%, 190px); height: auto; aspect-ratio: 1; border-radius: 999px; object-fit: cover; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 14px 34px rgba(0,0,0,.4); }
 .vz-stats {
   display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 56px;
   background: radial-gradient(110% 100% at 20% 0%, color-mix(in srgb, var(--pc) 70%, #10131a) 0%, #10131a 80%);

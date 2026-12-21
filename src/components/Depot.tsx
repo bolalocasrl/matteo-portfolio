@@ -521,11 +521,9 @@ function Visual({ ch, color, lang, crop = 0 }: { ch: Chapter; color: string; lan
   if (ch.img) return <img src={ch.img} alt={ch.title} draggable={false} />
   if (ch.photo)
     return (
-      <Fit crop={crop}>
-        <div className="vz vz-photo" style={{ ['--pc' as string]: color }}>
-          <img src={ch.photo} alt="Matteo D'Angelo" />
-        </div>
-      </Fit>
+      <div className="vz-photo" style={{ ['--pc' as string]: color }}>
+        <img src={ch.photo} alt="Matteo D'Angelo" />
+      </div>
     )
   if (ch.timeline)
     return (

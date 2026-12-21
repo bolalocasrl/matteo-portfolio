@@ -83,7 +83,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'Oggi, nelle vendite.', text: 'Lavoro come Business Developer per una big tech. Parlo ogni giorno con titolari di piccole attività: capisco cosa gli serve e propongo la soluzione adatta. Con i siti funziona allo stesso modo.' },
         { title: 'Eventi e marketing.', text: 'Organizzo eventi da più di dieci anni e ne curo la comunicazione: serate, una casetta sull’albero diventata community, un progetto di arte e musica in quattro città europee.' },
         { title: 'Il mio percorso.', text: 'Economia, consulenza alle piccole imprese, vendite e infine siti e web app.' },
-        { title: 'Come lavoro.', text: 'Siti pensati per portare clienti e far risparmiare tempo, spiegati in parole semplici. Rispondo anche dopo il lancio.' },
+        { title: 'Cosa faccio.', text: 'Siti pensati per portare clienti e far risparmiare tempo, spiegati in parole semplici. Rispondo anche dopo il lancio.' },
       ],
       contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
       buttons: [
@@ -134,7 +134,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'Today, in sales.', text: 'I work as a Business Developer for a big tech company. Every day I talk to small business owners: I find out what they need and suggest the right solution. Websites work the same way.' },
         { title: 'Events and marketing.', text: 'I’ve organised events and handled their communication for more than ten years: nights out, a treehouse that became a community, an art and music project in four European cities.' },
         { title: 'My path.', text: 'Economics, consulting for small businesses, sales and finally websites and web apps.' },
-        { title: 'How I work.', text: 'Websites built to bring customers and save time, explained in plain words. I still answer after launch.' },
+        { title: 'What I do.', text: 'Websites built to bring customers and save time, explained in plain words. I still answer after launch.' },
       ],
       contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
       buttons: [
@@ -185,7 +185,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'Hoy, en ventas.', text: 'Trabajo como Business Developer para una big tech. Hablo cada día con dueños de pequeños negocios: entiendo qué necesitan y propongo la solución adecuada. Con las webs funciona igual.' },
         { title: 'Eventos y marketing.', text: 'Organizo eventos y llevo su comunicación desde hace más de diez años: noches, una casa del árbol convertida en comunidad, un proyecto de arte y música en cuatro ciudades europeas.' },
         { title: 'Mi recorrido.', text: 'Economía, consultoría para pequeños negocios, ventas y por último webs y web apps.' },
-        { title: 'Cómo trabajo.', text: 'Webs pensadas para traer clientes y ahorrar tiempo, explicadas con palabras sencillas. Sigo respondiendo después del lanzamiento.' },
+        { title: 'Qué hago.', text: 'Webs pensadas para traer clientes y ahorrar tiempo, explicadas con palabras sencillas. Sigo respondiendo después del lanzamiento.' },
       ],
       contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
       buttons: [
