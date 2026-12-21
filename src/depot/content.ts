@@ -85,7 +85,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'Il mio percorso.', text: 'Economia, consulenza alle piccole imprese, vendite e infine siti e web app.' },
         { title: 'Cosa faccio.', text: 'Siti pensati per portare clienti e far risparmiare tempo, spiegati in parole semplici. Rispondo anche dopo il lancio.' },
       ],
-      contactTitle: 'Hai un’idea? La prima chiamata è gratuita, rispondo entro 24 ore.',
+      contactTitle: 'Lavoro da Barcellona con attività in Italia e Spagna, in italiano, spagnolo e inglese.',
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Prenota una call', kind: 'ghost', calendly: true },
@@ -136,7 +136,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'My path.', text: 'Economics, consulting for small businesses, sales and finally websites and web apps.' },
         { title: 'What I do.', text: 'Websites built to bring customers and save time, explained in plain words. I still answer after launch.' },
       ],
-      contactTitle: "Got an idea? The first call is free, I reply within 24 hours.",
+      contactTitle: 'I work from Barcelona with businesses in Italy and Spain, in Italian, Spanish and English.',
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Book a call', kind: 'ghost', calendly: true },
@@ -187,7 +187,7 @@ export const depotText: Record<Language, DepotText> = {
         { title: 'Mi recorrido.', text: 'Economía, consultoría para pequeños negocios, ventas y por último webs y web apps.' },
         { title: 'Qué hago.', text: 'Webs pensadas para traer clientes y ahorrar tiempo, explicadas con palabras sencillas. Sigo respondiendo después del lanzamiento.' },
       ],
-      contactTitle: '¿Tienes una idea? La primera llamada es gratis, respondo en 24 horas.',
+      contactTitle: 'Trabajo desde Barcelona con negocios en Italia y España, en italiano, español e inglés.',
       buttons: [
         { label: 'hello@matteodangelo.eu', href: EMAIL, kind: 'primary' },
         { label: 'Reservar llamada', kind: 'ghost', calendly: true },
