@@ -452,12 +452,12 @@ export const CAROUSEL_UI: Record<Language, { prev: string; next: string; want: s
 
 // ---------- About me, told the same way ----------
 
-const ABOUT_VIS: Record<Language, { label: string; contact: string; people: string; years: string; editions: string; deg: string; master: string; consult: string; digital: string; sales: string; target: string; team: string; cities: string; events: string; checks: string[]; role: string }> = {
-  it: { label: 'Chi sono', contact: 'Contatti', people: 'persone a evento', years: 'anni di eventi e marketing', editions: 'edizioni', deg: 'Laurea in Economia', master: 'Master Green Economy', consult: 'Consulente aziendale', digital: 'Siti e web app', sales: 'Vendite B2B (SDR/BDR)',
+const ABOUT_VIS: Record<Language, { label: string; contact: string; people: string; years: string; editions: string; deg: string; consult: string; digital: string; sales: string; target: string; team: string; cities: string; events: string; checks: string[]; role: string }> = {
+  it: { label: 'Chi sono', contact: 'Contatti', people: 'persone a evento', years: 'anni di eventi e marketing', editions: 'edizioni', deg: 'Laurea in Economia', consult: 'Consulente aziendale', digital: 'Siti e web app', sales: 'Vendite B2B (SDR/BDR)',
     target: 'vendite a piccole attività', team: 'obiettivi raggiunti con costanza', cities: 'città europee', events: 'arte e musica', checks: ['Siti web per attività locali', 'App per organizzare il lavoro', 'Assistenza anche dopo il lancio'], role: 'Web designer · Barcellona' },
-  en: { label: 'About me', contact: 'Contact', people: 'people per event', years: 'years of events and marketing', editions: 'editions', deg: 'Degree in Economics', master: 'Master’s in Green Economy', consult: 'Business consultant', digital: 'Websites and web apps', sales: 'B2B sales (SDR/BDR)',
+  en: { label: 'About me', contact: 'Contact', people: 'people per event', years: 'years of events and marketing', editions: 'editions', deg: 'Degree in Economics', consult: 'Business consultant', digital: 'Websites and web apps', sales: 'B2B sales (SDR/BDR)',
     target: 'sales to small businesses', team: 'targets met consistently', cities: 'European cities', events: 'art and music', checks: ['Websites for local businesses', 'Apps to organise your work', 'Support after launch too'], role: 'Web designer · Barcelona' },
-  es: { label: 'Sobre mí', contact: 'Contacto', people: 'personas por evento', years: 'años de eventos y marketing', editions: 'ediciones', deg: 'Grado en Economía', master: 'Máster Green Economy', consult: 'Consultor de empresas', digital: 'Webs y web apps', sales: 'Ventas B2B (SDR/BDR)',
+  es: { label: 'Sobre mí', contact: 'Contacto', people: 'personas por evento', years: 'años de eventos y marketing', editions: 'ediciones', deg: 'Grado en Economía', consult: 'Consultor de empresas', digital: 'Webs y web apps', sales: 'Ventas B2B (SDR/BDR)',
     target: 'ventas a pequeños negocios', team: 'objetivos cumplidos con constancia', cities: 'ciudades europeas', events: 'arte y música', checks: ['Webs para negocios locales', 'Apps para organizar el trabajo', 'Soporte también después del lanzamiento'], role: 'Diseñador web · Barcelona' },
 }
 
@@ -471,7 +471,7 @@ export function getAboutStory(lang: Language): ProjectStory {
     { tag: 'story', label: v.label, title: a.titleStart + a.titleAccent, text: a.body, photo, door },
     { tag: 'story', title: ch[0].title, text: ch[0].text, stats: [{ n: 'B2B', l: v.target }, { n: '✓', l: v.team }], door },
     { tag: 'story', title: ch[1].title, text: ch[1].text, stats: [{ n: '10+', l: v.years }, { n: '4', l: v.cities }], door },
-    { tag: 'story', title: ch[2].title, text: ch[2].text, timeline: [{ y: '2021', l: v.deg }, { y: '', l: v.master }, { y: '', l: v.consult }, { y: '', l: v.sales }, { y: '2026', l: v.digital }], door },
+    { tag: 'story', title: ch[2].title, text: ch[2].text, timeline: [{ y: '2021', l: v.deg }, { y: '', l: v.consult }, { y: '', l: v.sales }, { y: '2026', l: v.digital }], door },
     { tag: 'result', label: v.contact, title: ch[3].title, text: a.contactTitle, checks: v.checks, tools: { role: ROLE[lang].about, list: `React · TypeScript · Tailwind · Supabase · Claude Code · ${ROLE[lang].python}` }, contact: true, door },
   ]
   return { name: "Matteo D'Angelo", category: v.role, color: '#7621B0', logo: photo, chapters }
