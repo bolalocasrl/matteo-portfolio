@@ -63,7 +63,7 @@ export const depotText: Record<Language, DepotText> = {
       about: { title: ['CHI SONO', '& CONTATTI'], sub: "Matteo D'Angelo" },
     },
     mobile: {
-      points: ['Siti, landing page e web app per attività locali', 'Ti seguo io, dall’idea al lancio e anche dopo', 'Rispondo entro 24 ore'],
+      points: ['Siti, landing page e web app per attività locali', 'Ti seguo io, dall’idea al lancio e anche dopo', 'In italiano, spagnolo e inglese'],
       scroll: 'Scorri: i progetti salgono ↓',
       tap: 'Tocca un container per aprirlo',
     },
@@ -114,7 +114,7 @@ export const depotText: Record<Language, DepotText> = {
       about: { title: ['ABOUT', '& CONTACT'], sub: "Matteo D'Angelo" },
     },
     mobile: {
-      points: ['Websites, landing pages and web apps for local businesses', 'I follow you myself, from idea to launch and beyond', 'I reply within 24 hours'],
+      points: ['Websites, landing pages and web apps for local businesses', 'I follow you myself, from idea to launch and beyond', 'In Italian, Spanish and English'],
       scroll: 'Scroll: the projects rise ↓',
       tap: 'Tap a container to open it',
     },
@@ -165,7 +165,7 @@ export const depotText: Record<Language, DepotText> = {
       about: { title: ['SOBRE MÍ', '& CONTACTO'], sub: "Matteo D'Angelo" },
     },
     mobile: {
-      points: ['Webs, landing pages y web apps para negocios locales', 'Te acompaño yo, de la idea al lanzamiento y después', 'Respondo en 24 horas'],
+      points: ['Webs, landing pages y web apps para negocios locales', 'Te acompaño yo, de la idea al lanzamiento y después', 'En italiano, español e inglés'],
       scroll: 'Desliza: los proyectos suben ↓',
       tap: 'Toca un contenedor para abrirlo',
     },

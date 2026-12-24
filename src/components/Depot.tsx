@@ -334,6 +334,7 @@ function Carousel(props: {
                 <span className={`tag tag-${sl.tag}`}>{sl.label ?? TAGS[props.lang][sl.tag]}</span>
                 <h3>{sl.title}</h3>
                 <p>{sl.text}</p>
+                {sl.tools && <p className="tools"><b>{sl.tools.role}</b><span>{sl.tools.list}</span></p>}
                 <EndButtons ch={sl} story={story} lang={props.lang} />
               </figcaption>
             </figure>
@@ -469,6 +470,7 @@ function Story(props: {
             <span className={`tag tag-${sl.tag}`}>{sl.label ?? TAGS[props.lang][sl.tag]}</span>
             <h3>{sl.title}</h3>
             <p>{sl.text}</p>
+            {sl.tools && <p className="tools"><b>{sl.tools.role}</b><span>{sl.tools.list}</span></p>}
           </article>
         ))}
         <div style={{ height: 8 }} aria-hidden="true" />

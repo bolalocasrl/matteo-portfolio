@@ -17,7 +17,7 @@ const projects = [
   { number: '12', category: 'Client', name: 'Dott. Jacopo Di Bernardini', url: 'https://jacopo-dibernardini.vercel.app/', tag: 'Professionals' },
   { number: '13', category: 'Client', name: 'LifeOS', url: 'https://lifeos-matte.vercel.app/info.html', tag: 'Web App' },
   { number: '14', category: 'Client', name: 'H2O Attiva', url: 'https://h2o-attiva.vercel.app/', tag: 'Creative' },
-  { number: '15', category: 'Client', name: 'Macelleria Da Semmi', url: 'https://macelleria-da-semmi.vercel.app/', tag: 'Restaurants' },
+  { number: '15', category: 'Client', name: 'Macelleria Da Semmi', url: 'https://www.dasemmi.it', tag: 'Restaurants' },
 ]
 
 const screenshotMap: Record<string, string> = {

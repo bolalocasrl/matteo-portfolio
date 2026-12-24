@@ -200,7 +200,7 @@ export const caseStudies: CaseStudy[] = [
     slug: 'macelleria-da-semmi',
     name: 'Macelleria Da Semmi',
     year: '2026',
-    url: 'https://macelleria-da-semmi.vercel.app/',
+    url: 'https://www.dasemmi.it',
     cover: '/screenshots/macelleria-da-semmi.webp',
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'JSON-LD', 'Brevo', 'Vercel'],
     role: {

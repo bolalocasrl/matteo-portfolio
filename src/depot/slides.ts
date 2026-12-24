@@ -32,7 +32,7 @@ const SITES: Record<ProjectId, string> = {
   klienta: 'https://klienta.app',
   sciaram33: 'https://www.sciaram33.it',
   wth: 'https://www.woodentreehousesgp.com',
-  semmi: 'https://macelleria-da-semmi.vercel.app/',
+  semmi: 'https://www.dasemmi.it',
   nicole: 'https://nicolebelentani.vercel.app/',
   ponte: 'https://ilponte.vercel.app/',
 }
@@ -222,6 +222,7 @@ export interface Chapter {
   mock?: MockId
   bubbles?: string[] // problem: what customers kept asking
   checks?: string[] // result
+  tools?: { role: string; list: string } // what I did and what it is built with
 }
 
 export interface ProjectStory {
@@ -402,6 +403,21 @@ const FRAME: Record<Language, Record<ProjectId, Frame>> = {
   },
 }
 
+// What each project is built with (same facts as data/caseStudies.ts)
+const TOOLS: Record<ProjectId, string> = {
+  klienta: 'React · TypeScript · Supabase · Lovable · Claude Code',
+  sciaram33: 'React · TypeScript · Tailwind · Supabase · Sanity',
+  wth: 'React · TypeScript · Tailwind · Fourthwall · Brevo',
+  semmi: 'React · TypeScript · Tailwind · Brevo',
+  nicole: 'React · TypeScript · Tailwind · Formspree',
+  ponte: 'HTML · CSS · JavaScript',
+}
+const ROLE: Record<Language, { client: string; product: string; about: string; python: string }> = {
+  it: { client: 'Rapporto con il cliente, design e sviluppo', product: 'Prodotto, design e sviluppo', about: 'Strumenti che uso', python: 'un po’ di Python' },
+  en: { client: 'Client relationship, design and development', product: 'Product, design and development', about: 'Tools I use', python: 'some Python' },
+  es: { client: 'Relación con el cliente, diseño y desarrollo', product: 'Producto, diseño y desarrollo', about: 'Herramientas que uso', python: 'algo de Python' },
+}
+
 export function getStory(lang: Language, id: ProjectId): ProjectStory {
   const f = FRAME[lang][id]
   const m = META[id]
@@ -413,7 +429,7 @@ export function getStory(lang: Language, id: ProjectId): ProjectStory {
       const [title, text] = f.override?.[i] ?? texts[i]
       return { tag: 'solution' as const, title, text, img: mock ? undefined : imgs[i], door: imgs[i], mock }
     }),
-    { tag: 'result', title: f.result[0], text: f.result[1], checks: f.checks, door: imgs[imgs.length - 1] },
+    { tag: 'result', title: f.result[0], text: f.result[1], checks: f.checks, tools: { role: id === 'klienta' ? ROLE[lang].product : ROLE[lang].client, list: TOOLS[id] }, door: imgs[imgs.length - 1] },
   ]
   return { name: m.name, category: f.category, color: m.color, logo: m.logo, monogram: m.monogram, markBg: m.markBg, site: { label: SITE_LABEL[lang], href: SITES[id] }, chapters }
 }
@@ -456,7 +472,7 @@ export function getAboutStory(lang: Language): ProjectStory {
     { tag: 'story', title: ch[0].title, text: ch[0].text, stats: [{ n: 'B2B', l: v.target }, { n: '✓', l: v.team }], door },
     { tag: 'story', title: ch[1].title, text: ch[1].text, stats: [{ n: '10+', l: v.years }, { n: '4', l: v.cities }], door },
     { tag: 'story', title: ch[2].title, text: ch[2].text, timeline: [{ y: '2021', l: v.deg }, { y: '', l: v.master }, { y: '', l: v.consult }, { y: '', l: v.sales }, { y: '2026', l: v.digital }], door },
-    { tag: 'result', label: v.contact, title: ch[3].title, text: a.contactTitle, checks: v.checks, contact: true, door },
+    { tag: 'result', label: v.contact, title: ch[3].title, text: a.contactTitle, checks: v.checks, tools: { role: ROLE[lang].about, list: `React · TypeScript · Tailwind · Supabase · Claude Code · ${ROLE[lang].python}` }, contact: true, door },
   ]
   return { name: "Matteo D'Angelo", category: v.role, color: '#7621B0', logo: photo, chapters }
 }

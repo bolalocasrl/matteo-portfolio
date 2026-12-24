@@ -344,7 +344,7 @@ const MOCKS: Record<MockId, (w: Words) => ReactNode> = {
   ),
 
   // Da Semmi
-  'semmi-site': w => <Devices img="/slides/semmi-1.webp" url="macelleria-da-semmi.vercel.app" bg="radial-gradient(120% 90% at 30% 10%, #C9533F 0%, #5E1E14 85%)" chips={[w.cAnywhere, w.cAuto]} />,
+  'semmi-site': w => <Devices img="/slides/semmi-1.webp" url="dasemmi.it" bg="radial-gradient(120% 90% at 30% 10%, #C9533F 0%, #5E1E14 85%)" chips={[w.cAnywhere, w.cAuto]} />,
   'semmi-hours': w => (
     <div className="mk mk-semmi">
       <Phone x={60} y={10} h={250} bg="#F7EFE4">
