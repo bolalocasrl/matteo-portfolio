@@ -764,3 +764,4 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
   .cr-dots button, .cr-dots button.on, .cr-dots button.on:not(:has(i)) { height: 38px; }
   .depot-card.cr.sheet .cr-img { aspect-ratio: auto; height: min(210px, calc(100vh - 182px)); }
 }
+.cr-dots button.on:not(:has(i)) { width: 36px; }
