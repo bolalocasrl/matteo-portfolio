@@ -30,7 +30,7 @@ const SPECS: Spec[] = [
   { id: 'sciaram33', size: 'std', color: '#8C3B3B', ink: '#FFFFFF', pos: [792, 474, -40], rot: [0.24, -0.2, -0.4] },
   { id: 'wth', size: 'std', color: '#6E4B2E', ink: '#FFFFFF', pos: [1000, 592, 28], rot: [0.22, -0.4, -0.4] },
   { id: 'nicole', size: 'std', color: '#2E6B5E', ink: '#FFFFFF', pos: [1196, 616, 120], rot: [0.2, -0.28, -0.32] },
-  { id: 'ponte', size: 'std', color: '#D9A23A', ink: '#FFFFFF', pos: [372, 688, 190], rot: [0.12, 0.36, 0.04] },
+  { id: 'ponte', size: 'std', color: '#D9A23A', ink: '#1F1503', pos: [372, 688, 190], rot: [0.12, 0.36, 0.04] },
 ]
 
 // Who drops when a support is lifted
@@ -73,13 +73,14 @@ export interface DepotOptions {
   onCard: (id: ContainerId | null, rect: Rect | null) => void
   onOpen: (id: ContainerId | null, fullyOpen: boolean) => void
   onDoor?: (dir: -1 | 1) => void
+  onPick: (id: ContainerId) => void // a container was clicked: the page decides what to open
 }
 
 // What is painted on the doors: big category + small client name
 export interface LabelText { title: string[]; sub: string }
 
 export interface Depot {
-  request: (id: ContainerId) => void
+  show: (id: ContainerId | null) => void
   setLabels: (labels: Record<ContainerId, LabelText>) => void
   setScroll: (p: number) => void
   setDoorImages: (id: ContainerId, prev: string | null, next: string | null) => void
@@ -242,7 +243,12 @@ export function createDepot(opts: DepotOptions): Depot {
     g.font = font(fs)
     const lineH = fs * 0.92
     const capH = fs * 0.72
-    const subFs = Math.round(ch * 0.068)
+    const sub = label.sub.toUpperCase()
+    let subFs = Math.round(ch * 0.12)
+    g.font = `800 ${subFs}px "Manrope", sans-serif`
+    const subW = g.measureText(sub).width + sub.length * subFs * 0.08
+    if (subW > maxW) subFs = Math.floor((subFs * maxW) / subW)
+    g.font = font(fs)
     const gap = ch * 0.07
     const total = capH + lineH * (lines.length - 1) + gap + subFs
     const y0 = (ch - total) / 2 + capH + ch * 0.03
@@ -255,8 +261,8 @@ export function createDepot(opts: DepotOptions): Depot {
     g.fillRect(cw / 2 - cw * 0.05, yRule, cw * 0.1, Math.max(2, ch * 0.008))
     g.globalAlpha = 0.85
     g.font = `800 ${subFs}px "Manrope", sans-serif`
-    ;(g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${subFs * 0.18}px`
-    g.fillText(label.sub.toUpperCase(), cw / 2, yRule + gap * 0.45 + subFs)
+    ;(g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${subFs * 0.08}px`
+    g.fillText(sub, cw / 2, yRule + gap * 0.45 + subFs)
     g.globalAlpha = 1
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
@@ -516,7 +522,7 @@ export function createDepot(opts: DepotOptions): Depot {
     landscape = vw / vh >= 1.05
 
     if (landscape) { k = Math.min(vw / 1440, vh / 900); n = Math.max(0.62, k) }
-    else { n = Math.min(1, Math.max(0.62, vw / 560)); k = vw / 1000 }
+    else { n = Math.min(1, Math.max(0.62, vw / 560)); k = vw / 1130 }
 
     // giant word: as wide as the screen, baseline just above the bottom edge
     wordEl.style.fontSize = '100px'
@@ -531,10 +537,9 @@ export function createDepot(opts: DepotOptions): Depot {
     const cap = m.actualBoundingBoxAscent || fs * 0.72
     const baseGap = landscape ? 35 * k : 34 * n
     wordEl.style.bottom = `${baseGap - ((fs - (fA + fD)) / 2 + fD)}px`
-    const wordTop = vh - baseGap - cap
 
     if (landscape) { tx = (vw - 1440 * k) / 2; ty = vh - 900 * k }
-    else { tx = vw / 2 - 775 * k; ty = wordTop - 716 * k }
+    else { tx = vw / 2 - 776 * k; ty = vh * 0.8 - 750 * k } // whole pile visible, clear of the bottom edge
 
     const railScreen = Math.max(73 * k, 73 * n)
     railY = -(railScreen - ty) / k
@@ -801,7 +806,7 @@ export function createDepot(opts: DepotOptions): Depot {
   let open: Box | null = null
   let openState: 'none' | 'moving' | 'hanging' = 'none'
   let busy = false
-  let pending: ContainerId | null = null
+  let wanted: ContainerId | null = null
 
   async function pickUp(b: Box) {
     b.anim = true
@@ -877,19 +882,20 @@ export function createDepot(opts: DepotOptions): Depot {
     await tween(0.3, ease.outQuad, v => { cableLen = fromLen + (REST_CABLE - fromLen) * v; setCrane() })
   }
 
-  async function request(id: ContainerId) {
-    if (busy) { pending = id; return }
+  // Move towards the wanted state, one container at a time
+  const openNow = () => open?.spec.id ?? null
+  async function show(id: ContainerId | null) {
+    wanted = id
+    if (busy) return
     busy = true
     try {
-      if (open && open.spec.id === id) await closeBox(open)
-      else {
+      while (openNow() !== wanted) {
         if (open) await closeBox(open)
-        await pickUp(byId(id))
+        else if (wanted) await pickUp(byId(wanted))
       }
     } finally {
       busy = false
     }
-    if (pending) { const p = pending; pending = null; request(p) }
   }
 
   // ---------- Pointer ----------
@@ -956,7 +962,7 @@ export function createDepot(opts: DepotOptions): Depot {
     if (!h) return
     const side = h.door ? (h.door < 0 ? byId(h.id).doorImgL : byId(h.id).doorImgR) : null
     if (side && side.visible && opts.onDoor) opts.onDoor(h.door as -1 | 1)
-    else request(h.id)
+    else opts.onPick(h.id)
   }
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
@@ -990,7 +996,7 @@ export function createDepot(opts: DepotOptions): Depot {
   raf = requestAnimationFrame(frame)
 
   return {
-    request,
+    show,
     setLabels,
     setScroll,
     setDoorImages,

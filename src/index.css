@@ -685,3 +685,82 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
 .cr-slide p.tools, .vs-item p.tools { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: 12.5px; line-height: 1.45; }
 .tools b { font-weight: 700; color: rgba(255,255,255,.92); }
 .tools span { color: rgba(255,255,255,.62); }
+
+/* ---------- Bigger tap areas ---------- */
+.depot-right { gap: calc(12px * var(--n, 1)); }
+.depot-lang { gap: 0; }
+.depot-lang button { min-width: 40px; height: 44px; padding: 0; opacity: .6; }
+.depot-links button { min-height: 44px; }
+.depot-mail { width: 44px; height: 44px; }
+.cr-x, .cr-arrows button { width: 44px; height: 44px; }
+.cr-x { font-size: 22px; }
+.cr-dots { gap: 0; }
+.cr-dots button, .cr-dots button.on, .cr-dots button.on:not(:has(i)) { width: 20px; height: 44px; background: none; display: grid; place-items: center; }
+.cr-dots button.on { width: 36px; }
+.cr-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.35); transition: width .3s ease; }
+.cr-dots button.on::before { width: 26px; background: #fff; }
+[role="dialog"]:focus { outline: none; }
+
+/* ---------- Projects menu ---------- */
+.chev { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; }
+[aria-expanded="true"] .chev { transform: translateY(0) rotate(225deg); }
+.depot-menu {
+  position: absolute; top: calc(100% + 6px); left: -14px; width: 268px; padding: 6px;
+  background: #1A1D2B; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.depot-links .depot-menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 10px; border-radius: 12px; text-align: left; }
+.depot-links .depot-menu button:hover, .depot-links .depot-menu [aria-current] { background: rgba(255,255,255,.08); opacity: 1; }
+.depot-menu button > i { width: 26px; height: 16px; border-radius: 3px; flex: none; }
+.depot-menu span { display: flex; flex-direction: column; line-height: 1.25; }
+.depot-menu b { font-size: 14.5px; font-weight: 700; }
+.depot-menu small { font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.65); }
+.depot-links .only-narrow, .depot-links .depot-menu .only-narrow { display: none; }
+@media (max-width: 820px) {
+  .depot-logo, .depot-links .only-wide { display: none; }
+  .depot-links { display: flex; position: relative; left: auto; transform: none; }
+  .depot-links > button { font-size: 15px; }
+  .depot-links .depot-menu .only-narrow { display: flex; }
+}
+
+/* ---------- Phone story: the reader is in charge ---------- */
+.vs-bar .eb.go { color: #fff; letter-spacing: .12em; }
+.vs-bar .eb.go i { display: inline-block; font-style: normal; animation: go-down 1.5s ease-in-out infinite; }
+@keyframes go-down { 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .vs-bar .eb.go i { animation: none; } }
+
+/* the cookie notice never sits on top of an open container's buttons */
+.box-open .cookie-bar { display: none !important; }
+
+/* ---------- No 3D on this device: plain list ---------- */
+.nogl .depot-word, .nogl canvas, .nogl .depot-pill, .nogl .depot-hint, .nogl .depot-tap { display: none; }
+.nogl + .depot-scroll { display: none; }
+.depot-list {
+  position: absolute; z-index: 3; left: 36px; right: 36px; bottom: 96px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+}
+.depot-list button {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 104px; padding: 14px 16px;
+  border: 0; border-radius: 6px; color: #fff; text-align: left; cursor: pointer; font-family: inherit;
+}
+.depot-list button:last-child { color: #1F1503; }
+.depot-list b { font-size: 17px; font-weight: 800; line-height: 1.1; }
+.depot-list small { font-size: 13px; font-weight: 700; }
+@media (orientation: portrait) {
+  .depot-list { grid-template-columns: 1fr 1fr; gap: 8px; left: 16px; right: 16px; bottom: 88px; }
+  .depot-list button { min-height: 62px; padding: 9px 12px; }
+  .depot-list button:first-child { grid-column: 1 / -1; }
+  .depot-list b { font-size: 14px; }
+}
+@media (orientation: portrait) {
+  .depot-mail { position: relative; width: 36px; height: 36px; }
+  .depot-mail::after { content: ''; position: absolute; inset: -4px; }
+  .nogl .depot-points { display: none; }
+  .nogl .depot-intro { top: 72px; }
+}
+.vz-bubble { max-width: none; width: max-content; white-space: nowrap; }
+@media (orientation: portrait) and (max-height: 700px) { .depot-hint { margin-top: 22px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .depot-mail, .cr-x, .cr-arrows button { width: 38px; height: 38px; }
+  .cr-dots button, .cr-dots button.on, .cr-dots button.on:not(:has(i)) { height: 38px; }
+  .depot-card.cr.sheet .cr-img { aspect-ratio: auto; height: min(210px, calc(100vh - 182px)); }
+}

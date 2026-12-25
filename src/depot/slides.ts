@@ -374,7 +374,7 @@ const FRAME: Record<Language, Record<ProjectId, Frame>> = {
     wth: {
       category: 'Casa del árbol y comunidad · Bolonia',
       problem: ['Una comunidad repartida por las redes.', 'Fiestas, casa, bar sobre ruedas y tienda vivían entre posts y boca a boca: quien llegaba no encontraba un sitio único.'],
-      bubbles: ['¿Cuándo es la próxima fiesta?', '¿Dónde está el bar sobre ruedas?', '¿Dónde se compran las camisetas?'],
+      bubbles: ['¿Cuándo es la próxima fiesta?', '¿Dónde está el bar sobre ruedas?', '¿Dónde compro las camisetas?'],
       result: ['Una dirección para darle a todos.', 'Un enlace en la bio: fiestas, casa, colaboraciones y tienda en un solo sitio, abierto desde cualquier lugar.'],
       checks: ['Todo el proyecto en un enlace', 'Menos preguntas por DM', 'Una tienda siempre abierta'],
       override: { 0: ['Una casa digital, en cualquier lugar.', 'Una sola dirección para todo el mundo de la casa, bonita de abrir también desde el móvil.'] },
@@ -402,6 +402,8 @@ const FRAME: Record<Language, Record<ProjectId, Frame>> = {
     },
   },
 }
+
+export const PROJECT_COLOR = Object.fromEntries(Object.entries(META).map(([id, m]) => [id, m.color])) as Record<ProjectId, string>
 
 // What each project is built with (same facts as data/caseStudies.ts)
 const TOOLS: Record<ProjectId, string> = {
@@ -444,10 +446,10 @@ export const TAGS: Record<Language, Record<Chapter['tag'], string>> = {
 
 export const PROJECT_IDS: ProjectId[] = ['klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
 
-export const CAROUSEL_UI: Record<Language, { prev: string; next: string; want: string; of: string }> = {
-  it: { prev: 'Precedente', next: 'Successiva', want: 'Ne voglio uno così', of: 'di' },
-  en: { prev: 'Previous', next: 'Next', want: 'I want one like this', of: 'of' },
-  es: { prev: 'Anterior', next: 'Siguiente', want: 'Quiero uno así', of: 'de' },
+export const CAROUSEL_UI: Record<Language, { prev: string; next: string; of: string; scroll: string }> = {
+  it: { prev: 'Precedente', next: 'Successiva', of: 'di', scroll: 'Scorri la storia' },
+  en: { prev: 'Previous', next: 'Next', of: 'of', scroll: 'Scroll the story' },
+  es: { prev: 'Anterior', next: 'Siguiente', of: 'de', scroll: 'Desliza la historia' },
 }
 
 // ---------- About me, told the same way ----------

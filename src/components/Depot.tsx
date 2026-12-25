@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { createDepot, type ContainerId, type Depot as DepotApi, type Rect } from '../depot/scene'
-import { depotText, CONTAINER_ORDER } from '../depot/content'
-import { getStory, getAboutStory, CAROUSEL_UI, TAGS, VISIT, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
+import { depotText, CONTAINER_ORDER, SLUGS, containerFromHash } from '../depot/content'
+import { getStory, getAboutStory, PROJECT_COLOR, CAROUSEL_UI, TAGS, VISIT, type ProjectId, type Chapter, type ProjectStory } from '../depot/slides'
 import { Mock, Fit } from '../depot/Mocks'
 import { openCalendly } from './CalendlyButton'
 
@@ -25,6 +25,58 @@ export default function Depot() {
   const [show, setShow] = useState(false)
   const [overflow, setOverflow] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
+  const [noGL, setNoGL] = useState(false) // no 3D on this device: plain list instead
+  const noGLRef = useRef(false)
+  const [menu, setMenu] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // ---------- The address decides which container is open ----------
+  // so the back button closes it and every project has its own link
+  const wanted = useRef<ContainerId | null>(containerFromHash(window.location.hash))
+
+  const apply = (id: ContainerId | null) => {
+    wanted.current = id
+    if (noGLRef.current) {
+      setOpenId(id)
+      setShow(false)
+      setCard(id ? { id, rect: { left: 0, top: 64, width: window.innerWidth, height: 120 } } : null)
+      if (id) requestAnimationFrame(() => setShow(true))
+    } else depot.current?.show(id)
+  }
+  const goTo = (id: ContainerId | null) => {
+    setMenu(false)
+    if (id === wanted.current) return
+    const clean = window.location.pathname + window.location.search
+    if (id === null) {
+      // opened from the page: go back one step. Opened from a link: just clean the address
+      if (history.state?.box) { history.back(); return }
+      history.replaceState(null, '', clean)
+    } else if (wanted.current) history.replaceState(history.state, '', `${clean}#${SLUGS[id]}`)
+    else history.pushState({ box: true }, '', `${clean}#${SLUGS[id]}`)
+    apply(id)
+  }
+  const toggle = (id: ContainerId) => goTo(wanted.current === id ? null : id)
+  const toggleRef = useRef(toggle)
+  toggleRef.current = toggle
+
+  useEffect(() => {
+    const onPop = () => {
+      const id = containerFromHash(window.location.hash)
+      if (id !== wanted.current) apply(id)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // Projects menu: closes on Esc or on a click outside
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); setMenu(false) } }
+    const onDown = (e: PointerEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false) }
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('pointerdown', onDown)
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown) }
+  }, [menu])
 
   // Build the 3D scene once the fonts for the labels are ready
   useEffect(() => {
@@ -52,10 +104,14 @@ export default function Depot() {
           },
           onOpen: id => setOpenId(id),
           onDoor: dir => doorHandler.current?.(dir),
+          onPick: id => toggleRef.current(id),
         })
       } catch {
-        // No WebGL: the page still works through the menu
+        // No WebGL: show the projects as a plain list
+        noGLRef.current = true
+        setNoGL(true)
       }
+      if (wanted.current) apply(wanted.current)
       // Entrance
       const els = rootRef.current ? Array.from(rootRef.current.querySelectorAll<HTMLElement>('.rv')) : []
       if (!reduced) {
@@ -103,11 +159,18 @@ export default function Depot() {
   }, [])
   // no page scrolling while a container is open
   useEffect(() => {
-    document.documentElement.style.overflow = openId ? 'hidden' : ''
-    return () => { document.documentElement.style.overflow = '' }
+    const root = document.documentElement
+    root.style.overflow = openId ? 'hidden' : ''
+    root.classList.toggle('box-open', !!openId)
+    return () => { root.style.overflow = ''; root.classList.remove('box-open') }
   }, [openId])
 
   const isProject = !!card && card.id !== 'about'
+
+  // Keyboard and screen readers land inside the container when it opens
+  useEffect(() => {
+    if (card) rootRef.current?.querySelector<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+  }, [card?.id])
 
   // If the content doesn't fit inside the container, move it to a sheet just under it
   useLayoutEffect(() => {
@@ -138,8 +201,6 @@ export default function Depot() {
     : 0
   const sheetW = Math.min(window.innerWidth * 0.92, window.innerHeight < 500 ? 780 : 640)
 
-  const toggle = (id: ContainerId) => depot.current?.request(id)
-
   const cardStyle: React.CSSProperties = !card
     ? {}
     : sheet
@@ -156,7 +217,7 @@ export default function Depot() {
 
   return (
     <>
-    <main className="depot" ref={rootRef}>
+    <main className={`depot${noGL ? ' nogl' : ''}`} ref={rootRef}>
       <h1 className="sr-only">{text.tagline.join('')}</h1>
 
       <div className="depot-word rv" aria-hidden="true">
@@ -167,10 +228,25 @@ export default function Depot() {
 
       <nav className="depot-nav">
         <span className="depot-logo rv">portfolio</span>
-        <div className="depot-links rv">
-          {text.links.map(l => (
-            <button key={l.open} className={openId === l.open ? 'on' : ''} onClick={() => toggle(l.open)}>{l.label}</button>
-          ))}
+        <div className="depot-links rv" ref={menuRef}>
+          <button className={openId && openId !== 'about' ? 'on' : ''} aria-expanded={menu} aria-controls="depot-menu" onClick={() => setMenu(m => !m)}>
+            {text.links[0].label} <i className="chev" aria-hidden="true" />
+          </button>
+          <button className={`only-wide${openId === 'about' ? ' on' : ''}`} onClick={() => toggle('about')}>{text.links[1].label}</button>
+          {menu && (
+            <div className="depot-menu" id="depot-menu">
+              {CONTAINER_ORDER.filter(id => id !== 'about').map(id => (
+                <button key={id} aria-current={openId === id || undefined} onClick={() => goTo(id)}>
+                  <i style={{ background: PROJECT_COLOR[id as ProjectId] }} />
+                  <span><b>{text.labels[id].sub}</b><small>{text.eyebrows[id as ProjectId].split(' · ')[0]}</small></span>
+                </button>
+              ))}
+              <button className="only-narrow" onClick={() => goTo('about')}>
+                <i style={{ background: '#7621B0' }} />
+                <span><b>{text.about.eyebrow}</b><small>Matteo D’Angelo</small></span>
+              </button>
+            </div>
+          )}
         </div>
         <div className="depot-right rv">
           <div className="depot-lang">
@@ -202,6 +278,16 @@ export default function Depot() {
       <div className="depot-tap" style={{ opacity: openId ? 0 : undefined }}>{text.mobile.tap}</div>
       <div className="depot-eyebrow rv" style={{ opacity: openId ? 0 : undefined }}>{text.eyebrow}</div>
 
+      {noGL && (
+        <div className="depot-list" style={{ visibility: openId ? 'hidden' : undefined }}>
+          {CONTAINER_ORDER.map(id => (
+            <button key={id} onClick={() => goTo(id)} style={{ background: id === 'about' ? '#7621B0' : PROJECT_COLOR[id as ProjectId] }}>
+              <b>{text.labels[id].title.join(' ')}</b><small>{text.labels[id].sub}</small>
+            </button>
+          ))}
+        </div>
+      )}
+
       {card && phoneStory && (
         <Story
           key={card.id + lang}
@@ -222,6 +308,7 @@ export default function Depot() {
           className={`depot-card${show ? ' show' : ''}${sheet ? ' sheet' : ''} cr`}
           style={cardStyle}
           role="dialog"
+          tabIndex={-1}
           aria-label={isProject ? text.eyebrows[card.id as ProjectId] : text.about.eyebrow}
         >
           {(
@@ -243,7 +330,7 @@ export default function Depot() {
       {/* Keyboard and screen-reader access to every container */}
       <div className="sr-only">
         {CONTAINER_ORDER.map(id => (
-          <button key={id} onClick={() => depot.current?.request(id)}>
+          <button key={id} onClick={() => toggle(id)}>
             {text.openPrefix} {text.labels[id].title.join(' ')}
           </button>
         ))}
@@ -255,8 +342,6 @@ export default function Depot() {
 }
 
 // ---------- Project slides ----------
-
-const AUTOPLAY_MS = 5200
 
 function Carousel(props: {
   id: ProjectId
@@ -270,22 +355,12 @@ function Carousel(props: {
 }) {
   const story = props.story
   const slides = story.chapters
-  const site = story.site
   const ui = CAROUSEL_UI[props.lang]
   const n = slides.length
   const [i, setI] = useState(0)
-  const [auto, setAuto] = useState(true) // stops for good once the visitor takes over
-  const [hover, setHover] = useState(false)
-  const playing = auto && !hover
   const startX = useRef<number | null>(null)
 
-  useEffect(() => {
-    if (!playing || i >= n - 1) return
-    const t = setTimeout(() => setI(v => Math.min(v + 1, n - 1)), AUTOPLAY_MS)
-    return () => clearTimeout(t)
-  }, [i, playing, n])
-
-  const go = (to: number) => { setAuto(false); setI(((to % n) + n) % n) }
+  const go = (to: number) => setI(((to % n) + n) % n)
 
   // Doors of the container: previous slide on the left, next on the right
   useEffect(() => {
@@ -316,8 +391,6 @@ function Carousel(props: {
 
       <div
         className="cr-view"
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
         onPointerDown={e => { startX.current = e.clientX }}
         onPointerUp={e => {
           if (startX.current === null) return
@@ -350,17 +423,12 @@ function Carousel(props: {
               className={k === i ? 'on' : ''}
               onClick={() => go(k)}
               aria-label={`${k + 1} ${ui.of} ${n}`}
-            >
-              {k === i && playing && <i key={i} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
-            </button>
+            />
           ))}
         </div>
         <div className="cr-arrows">
           <button onClick={() => go(i - 1)} aria-label={ui.prev}>←</button>
           <button onClick={() => go(i + 1)} aria-label={ui.next}>→</button>
-        </div>
-        <div className="cr-cta">
-          {site && <a className="ghost" href={site.href} target="_blank" rel="noopener noreferrer">{site.label} ↗</a>}
         </div>
       </div>
     </>
@@ -396,7 +464,6 @@ function Story(props: {
     const el = scroller.current
     if (!el) return
     let raf = 0
-    let auto = true
     let lastIdx = -1
     const items = () => Array.from(el.querySelectorAll<HTMLElement>('.vs-item'))
 
@@ -422,29 +489,16 @@ function Story(props: {
     }
     let lastTop = -1
     const tick = () => {
-      if (auto) {
-        el.scrollTop += 0.6
-        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) auto = false
-      }
       // repaint the fold only when the story actually moved
       if (el.scrollTop !== lastTop) { lastTop = el.scrollTop; paint() }
       raf = requestAnimationFrame(tick)
     }
-    const stop = () => { auto = false }
-    el.addEventListener('touchstart', stop, { passive: true })
-    el.addEventListener('wheel', stop, { passive: true })
-    el.addEventListener('pointerdown', stop)
     raf = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(raf)
-      el.removeEventListener('touchstart', stop)
-      el.removeEventListener('wheel', stop)
-      el.removeEventListener('pointerdown', stop)
-    }
+    return () => cancelAnimationFrame(raf)
   }, [mouthTop, mouthBottom])
 
   return (
-    <div className={`vs${props.show ? ' show' : ''}`} style={{ top: mouthTop }} role="dialog" aria-label={props.eyebrow}>
+    <div className={`vs${props.show ? ' show' : ''}`} style={{ top: mouthTop }} role="dialog" tabIndex={-1} aria-label={props.eyebrow}>
       <div className="vs-head" style={{ height: Math.max(40, mouthBottom - mouthTop) }} aria-hidden="true">
         {isProject ? (
           <>
@@ -491,7 +545,9 @@ function Story(props: {
             )
         ) : (
           <>
-            <span className="eb">{props.eyebrow}</span>
+            {idx === 0
+              ? <span className="eb go">{ui.scroll} <i aria-hidden="true">↓</i></span>
+              : <span className="eb">{props.eyebrow}</span>}
             <span className="cr-count">{idx + 1} {ui.of} {n}</span>
           </>
         )}

@@ -103,7 +103,7 @@ export const translations = {
       },
     },
     cookies: {
-      text: 'This site uses Google Analytics cookies to understand how it is used. No statistics cookie is installed if you decline.',
+      text: 'Google Analytics cookies, for statistics.',
       accept: 'Accept',
       decline: 'Decline',
     },
@@ -212,7 +212,7 @@ export const translations = {
       },
     },
     cookies: {
-      text: 'Questo sito usa i cookie di Google Analytics per capire come viene utilizzato. Se rifiuti, non viene installato nessun cookie di statistica.',
+      text: 'Cookie di Google Analytics, per le statistiche.',
       accept: 'Accetta',
       decline: 'Rifiuta',
     },
@@ -321,7 +321,7 @@ export const translations = {
       },
     },
     cookies: {
-      text: 'Este sitio usa cookies de Google Analytics para entender cómo se utiliza. Si rechazas, no se instala ninguna cookie de estadísticas.',
+      text: 'Cookies de Google Analytics, para estadísticas.',
       accept: 'Aceptar',
       decline: 'Rechazar',
     },

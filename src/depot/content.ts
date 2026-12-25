@@ -40,6 +40,15 @@ const EMAIL = 'mailto:hello@matteodangelo.eu'
 // Order of the containers in the keyboard menu
 export const CONTAINER_ORDER: ContainerId[] = ['about', 'klienta', 'sciaram33', 'wth', 'semmi', 'nicole', 'ponte']
 
+// Address of each container, e.g. matteodangelo.eu/#klienta
+export const SLUGS: Record<ContainerId, string> = {
+  about: 'chi-sono', klienta: 'klienta', sciaram33: 'sciaram33', wth: 'wooden-tree-house',
+  semmi: 'da-semmi', nicole: 'nicole-belentani', ponte: 'il-ponte',
+}
+export function containerFromHash(hash: string): ContainerId | null {
+  return CONTAINER_ORDER.find(id => `#${SLUGS[id]}` === hash) ?? null
+}
+
 export const depotText: Record<Language, DepotText> = {
   it: {
     word: 'PORTFOLIO',
@@ -55,11 +64,11 @@ export const depotText: Record<Language, DepotText> = {
     close: 'Chiudi',
     labels: {
       klienta: { title: ['APP PER', 'PRENOTARE'], sub: 'Klienta' },
-      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33 · Sicilia' },
-      wth: { title: ['CASA', "SULL'ALBERO"], sub: 'Wooden Tree House · Bologna' },
-      semmi: { title: ['MACELLERIA'], sub: 'Da Semmi · Bologna' },
-      nicole: { title: ['NUTRIZIONISTA'], sub: 'Nicole Belentani · Bologna' },
-      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte · Barcellona' },
+      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33' },
+      wth: { title: ['CASA', "SULL'ALBERO"], sub: 'Wooden Tree House' },
+      semmi: { title: ['MACELLERIA'], sub: 'Da Semmi' },
+      nicole: { title: ['NUTRIZIONISTA'], sub: 'Nicole Belentani' },
+      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte' },
       about: { title: ['CHI SONO', '& CONTATTI'], sub: "Matteo D'Angelo" },
     },
     mobile: {
@@ -106,11 +115,11 @@ export const depotText: Record<Language, DepotText> = {
     close: 'Close',
     labels: {
       klienta: { title: ['BOOKING', 'APP'], sub: 'Klienta' },
-      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33 · Sicilia' },
-      wth: { title: ['TREE', 'HOUSE'], sub: 'Wooden Tree House · Bologna' },
-      semmi: { title: ['BUTCHER'], sub: 'Da Semmi · Bologna' },
-      nicole: { title: ['NUTRITIONIST'], sub: 'Nicole Belentani · Bologna' },
-      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte · Barcellona' },
+      sciaram33: { title: ['PILATES', '& YOGA'], sub: 'Sciaram33' },
+      wth: { title: ['TREE', 'HOUSE'], sub: 'Wooden Tree House' },
+      semmi: { title: ['BUTCHER'], sub: 'Da Semmi' },
+      nicole: { title: ['NUTRITIONIST'], sub: 'Nicole Belentani' },
+      ponte: { title: ['PIZZERIA'], sub: 'Il Ponte' },
       about: { title: ['ABOUT', '& CONTACT'], sub: "Matteo D'Angelo" },
     },
     mobile: {
@@ -157,11 +166,11 @@ export const depotText: Record<Language, DepotText> = {
     close: 'Cerrar',
     labels: {
       klienta: { title: ['APP DE', 'RESERVAS'], sub: 'Klienta' },
-      sciaram33: { title: ['PILATES', 'Y YOGA'], sub: 'Sciaram33 · Sicilia' },
-      wth: { title: ['CASA DEL', 'ÁRBOL'], sub: 'Wooden Tree House · Bologna' },
-      semmi: { title: ['CARNICERÍA'], sub: 'Da Semmi · Bologna' },
-      nicole: { title: ['NUTRICIONISTA'], sub: 'Nicole Belentani · Bologna' },
-      ponte: { title: ['PIZZERÍA'], sub: 'Il Ponte · Barcellona' },
+      sciaram33: { title: ['PILATES', 'Y YOGA'], sub: 'Sciaram33' },
+      wth: { title: ['CASA DEL', 'ÁRBOL'], sub: 'Wooden Tree House' },
+      semmi: { title: ['CARNICERÍA'], sub: 'Da Semmi' },
+      nicole: { title: ['NUTRICIONISTA'], sub: 'Nicole Belentani' },
+      ponte: { title: ['PIZZERÍA'], sub: 'Il Ponte' },
       about: { title: ['SOBRE MÍ', '& CONTACTO'], sub: "Matteo D'Angelo" },
     },
     mobile: {

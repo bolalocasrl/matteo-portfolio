@@ -19,12 +19,11 @@ export default function CookieBanner() {
 
   const buttonBase = {
     borderRadius: '9999px',
-    padding: '0.7rem 1.6rem',
+    padding: '0 0.95rem',
+    minHeight: '44px',
     fontFamily: 'Kanit, sans-serif',
     fontWeight: 500,
-    fontSize: '0.8rem',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.1em',
+    fontSize: '0.9rem',
     cursor: 'pointer',
     whiteSpace: 'nowrap' as const,
   }
@@ -33,6 +32,7 @@ export default function CookieBanner() {
     <AnimatePresence>
       {visible && (
         <motion.div
+          className="cookie-bar"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 30 }}
@@ -40,22 +40,22 @@ export default function CookieBanner() {
           style={{ position: 'fixed', bottom: '12px', left: 0, right: 0, zIndex: 95, display: 'flex', justifyContent: 'center', padding: '0 12px' }}
         >
           <div
-            className="flex flex-col sm:flex-row sm:items-center gap-4 w-full"
+            className="flex items-center gap-3 w-full"
             style={{
-              maxWidth: '760px',
+              maxWidth: '600px',
               background: 'rgba(12,12,12,0.96)',
               backdropFilter: 'blur(14px)',
               WebkitBackdropFilter: 'blur(14px)',
               border: '1px solid rgba(215,226,234,0.15)',
               boxShadow: '0 8px 30px rgba(0,0,0,0.4)',
               borderRadius: '24px',
-              padding: '1.1rem 1.4rem',
+              padding: '0.6rem 0.7rem 0.6rem 1.1rem',
             }}
           >
-            <p style={{ color: '#D7E2EA', opacity: 0.85, fontSize: '0.85rem', lineHeight: 1.5, flex: 1 }}>
+            <p style={{ color: '#D7E2EA', opacity: 0.85, fontSize: '0.82rem', lineHeight: 1.35, flex: 1 }}>
               {t.cookies.text}
             </p>
-            <div className="flex gap-3 shrink-0">
+            <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => decide('denied')}
                 style={{ ...buttonBase, background: 'transparent', border: '1px solid rgba(215,226,234,0.4)', color: '#D7E2EA' }}
